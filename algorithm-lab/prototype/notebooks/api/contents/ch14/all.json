@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.297495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:22:23.141396Z",
+      "mimetype": null,
+      "name": "flow_string_approx.ipynb",
+      "path": "ch14/flow_string_approx.ipynb",
+      "size": 20628,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.296495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.296495Z",
+  "mimetype": null,
+  "name": "ch14",
+  "path": "ch14",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

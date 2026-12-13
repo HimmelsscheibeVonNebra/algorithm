@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 동적 프로그래밍 · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .machine { flex: 1 1 720px; }
+    .guide { flex: 0 1 340px; }
+    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">8주</span><span class="toc-title">동적 프로그래밍</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html" aria-current="page"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" aria-current="page" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">8주차 · Part IV · Advanced Design and Analysis Techniques · CLRS 4판 Ch 14</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch06.html">← 7주차</a> <a class="next" href="ch08.html">9주차 →</a> <a href="notebooks/lab/index.html?path=ch07%2Fdynamic_programming.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch07/dynamic_programming.ipynb" download>.ipynb 받기</a></nav>
+      </div>
+      <h1>동적 프로그래밍</h1>
+      <div class="lead"><p>막대 자르기 호출 수 비교, 행렬 연쇄 곱셈, LCS 히트맵과 경로 복원 <span class="muted">·</span> <a href="#notes-ch07">핵심 정리 ↓</a></p></div>
+    </header>
+
+    <main>
+      <section class="machine">
+        <div class="toolbar">
+          <button id="nb-run-all" type="button">▶ 모두 실행</button>
+          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
+          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
+        </div>
+        <div class="term-window">
+          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch07/dynamic_programming.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
+          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch07%2Fdynamic_programming.ipynb" title="노트북 — 동적 프로그래밍"></iframe>
+        </div>
+        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
+      </section>
+
+      <aside class="guide">
+        <section class="ex-panel">
+          <h2>노트북 실험 <span class="muted">ch07/dynamic_programming.ipynb</span></h2>
+          <h3>실행 순서</h3>
+          <ol class="steps">
+            <li>
+              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="셀 1~2 · 막대 자르기 3종 구현 및 호출 수 비교 그래프 실행">▶</button><code>셀 1~2 · 막대 자르기 3종 구현 및 호출 수 비교 그래프</code></div>
+              <p>순진한 재귀(2^n), 메모이제이션, 상향식 DP를 구현하고 n=1..16에서 호출·반복 횟수 차이를 로그·선형 그래프로 확인한다.</p>
+            </li>
+            <li>
+              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="셀 3 · 행렬 연쇄 곱셈 최적 괄호와 비용 시각화 실행">▶</button><code>셀 3 · 행렬 연쇄 곱셈 최적 괄호와 비용 시각화</code></div>
+              <p>CLRS 14.2 예제에서 최적 괄호 ((A1(A2A3))((A4A5)A6))와 최소 비용 15,125를 구하고 순차 괄호 전략과 비교한다.</p>
+            </li>
+            <li>
+              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="셀 4 · LCS DP 테이블 계산과 경로 복원 실행">▶</button><code>셀 4 · LCS DP 테이블 계산과 경로 복원</code></div>
+              <p>CLRS 14.4 예제(ABCBDAB, BDCABA)의 DP 테이블 c와 방향 테이블 b를 채우고 LCS 문자열 BCBA와 일치 좌표를 복원한다.</p>
+            </li>
+            <li>
+              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="셀 5 · LCS 테이블 히트맵과 역추적 경로 실행">▶</button><code>셀 5 · LCS 테이블 히트맵과 역추적 경로</code></div>
+              <p>DP 테이블의 각 값과 이동 방향을 히트맵으로 그리고, (m,n)에서 (0,0)으로 이어지는 최적 역추적 경로와 일치 셀을 강조한다.</p>
+            </li>
+            <li>
+              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="셀 6 · 연습: DNA 서열 LCS 적용 실행">▶</button><code>셀 6 · 연습: DNA 서열 LCS 적용</code></div>
+              <p>CLRS 14.4 DNA 서열(29nt x 28nt)에서 812칸 DP 계산만으로 길이 20인 공통 부분수열과 경로 히트맵을 구한다.</p>
+            </li>
+          </ol>
+          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
+        </section>
+      </aside>
+    </main>
+
+    <article class="notes" id="notes-ch07">
+      <h2>핵심 정리</h2>
+      <ul>
+        <li>막대 자르기에서 순진한 재귀는 같은 남은 길이를 반복 계산해 정확히 2^n번 호출되지만, 메모이제이션과 상향식 DP는 n+1개 상태를 한 번씩만 풀어 Theta(n^2)에 끝난다.</li>
+        <li>행렬 연쇄 곱셈은 부분 연쇄 길이 2..n 순으로 모든 분할점 k를 비교해 Theta(n^3) 시간에 최적 괄호 묶기를 찾는다.</li>
+        <li>LCS는 두 수열의 접두사 쌍 (i, j)에 대해 일치 시 대각선+1, 불일치 시 위/왼쪽 최댓값을 채워 Theta(mn) 시간에 최장 공통 부분수열을 구한다.</li>
+        <li>최적값 테이블(c)과 역추적 방향(b)을 함께 활용하면 최적 길이뿐 아니라 실제 공통 부분수열과 매칭 위치를 O(m + n)에 복원할 수 있다.</li>
+      </ul>
+      <h2>제출 실습</h2><p>두 문자열의 LCS 표를 채우고, 길이가 같은 서로 다른 최적 부분수열이 나오는 예를 찾아 실제 하나를 복원하라.</p>
+      <h2>확인 문제</h2>
+      <details><summary>1. 막대 자르기에서 순진한 재귀와 메모이제이션은 점화식이 같은데 왜 속도가 극적으로 다른가?</summary><p>순진한 재귀는 동일한 길이 k의 최적 수익을 지수적으로 중복 계산하지만, 메모이제이션은 이미 계산한 memo[k]를 즉시 재사용하므로 각 상태가 단 한 번만 전개되어 총 호출이 O(n^2)으로 줄어든다.</p></details>
+      <details><summary>2. 행렬 연쇄 곱셈의 시간 복잡도가 Theta(n^3), 공간 복잡도가 Theta(n^2)인 이유는?</summary><p>채워야 할 부분 문제 m[i, j] (1 &lt;= i &lt;= j &lt;= n)가 Theta(n^2)개이므로 공간이 Theta(n^2)이고, 각 칸마다 가능한 분할점 k(최대 n-1개)를 모두 확인하므로 총 시간이 Theta(n^3)이다.</p></details>
+      <details><summary>3. LCS에서 방향 테이블 b 없이 c 테이블만으로 공통 부분수열을 복원할 수 있는가?</summary><p>가능하다. (i, j)에서 X[i-1] == Y[j-1]이면 그 문자를 취하고 (i-1, j-1)로 이동하며, 다르면 c[i-1, j]와 c[i, j-1] 중 더 큰 쪽으로 이동하면 b 테이블과 동일하게 O(m + n) 시간에 복원된다.</p></details>
+    </article>
+  </div>
+
+  <script src="js/lab-notebook.js" defer></script>
+</body>
+</html>

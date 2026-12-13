@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.292495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:32:40.005676Z",
+      "mimetype": null,
+      "name": "linear_sort_select.ipynb",
+      "path": "ch05/linear_sort_select.ipynb",
+      "size": 17999,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.292495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.292495Z",
+  "mimetype": null,
+  "name": "ch05",
+  "path": "ch05",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

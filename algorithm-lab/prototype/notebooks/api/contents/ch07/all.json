@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.293495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:58:58.847756Z",
+      "mimetype": null,
+      "name": "dynamic_programming.ipynb",
+      "path": "ch07/dynamic_programming.ipynb",
+      "size": 21311,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.293495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.293495Z",
+  "mimetype": null,
+  "name": "ch07",
+  "path": "ch07",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

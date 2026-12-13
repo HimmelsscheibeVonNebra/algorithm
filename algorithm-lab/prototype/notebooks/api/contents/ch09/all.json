@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.294495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:23:55.861215Z",
+      "mimetype": null,
+      "name": "amortized.ipynb",
+      "path": "ch09/amortized.ipynb",
+      "size": 16987,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.294495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.294495Z",
+  "mimetype": null,
+  "name": "ch09",
+  "path": "ch09",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.290495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:27:17.501975Z",
+      "mimetype": null,
+      "name": "sorting_asymptotics.ipynb",
+      "path": "ch01/sorting_asymptotics.ipynb",
+      "size": 18518,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.290495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.290495Z",
+  "mimetype": null,
+  "name": "ch01",
+  "path": "ch01",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

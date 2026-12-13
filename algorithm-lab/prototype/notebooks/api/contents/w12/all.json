@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.300495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-05T05:25:25.542222Z",
+      "mimetype": null,
+      "name": "dijkstra.ipynb",
+      "path": "w12/dijkstra.ipynb",
+      "size": 12181,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.300495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.300495Z",
+  "mimetype": null,
+  "name": "w12",
+  "path": "w12",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

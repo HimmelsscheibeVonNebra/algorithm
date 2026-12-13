@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.291495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:27:17.514982Z",
+      "mimetype": null,
+      "name": "heapsort_quicksort.ipynb",
+      "path": "ch04/heapsort_quicksort.ipynb",
+      "size": 19080,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.291495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.291495Z",
+  "mimetype": null,
+  "name": "ch04",
+  "path": "ch04",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

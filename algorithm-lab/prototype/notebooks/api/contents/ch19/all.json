@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.298495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-13T09:22:35.084882Z",
+      "mimetype": null,
+      "name": "matrix_lp.ipynb",
+      "path": "ch19/matrix_lp.ipynb",
+      "size": 3769,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.298495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.298495Z",
+  "mimetype": null,
+  "name": "ch19",
+  "path": "ch19",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

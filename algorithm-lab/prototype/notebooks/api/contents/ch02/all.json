@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.291495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:27:17.507978Z",
+      "mimetype": null,
+      "name": "divide_conquer.ipynb",
+      "path": "ch02/divide_conquer.ipynb",
+      "size": 17424,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.291495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.291495Z",
+  "mimetype": null,
+  "name": "ch02",
+  "path": "ch02",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

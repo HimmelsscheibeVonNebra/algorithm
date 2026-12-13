@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithm Lab — CLRS 4판 알고리즘 실습</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .part-block { margin: 28px 0; }
+    .part-block h2 { font-size: 1.05rem; color: var(--accent-strong); border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 6px; margin-bottom: 14px; }
+    .chap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+    .chap-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid var(--border, #d8dee4); text-decoration: none; color: inherit; background: var(--panel, Canvas); transition: border-color .15s, transform .15s; }
+    .chap-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .chap-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 600; }
+    .chap-num { color: var(--accent); }
+    .chap-clrs { padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text, var(--accent-strong)); font-size: 0.76rem; }
+    .chap-card h3 { margin: 2px 0 0; font-size: 1.02rem; }
+    .chap-card p { margin: 0; font-size: 0.88rem; opacity: .82; line-height: 1.45; }
+    .chap-meta { margin-top: auto; padding-top: 8px; font-size: 0.78rem; opacity: .7; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">목차</span><span>CLRS 4판 · 23주</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">CLRS 4판 · 23주</p>
+        <h1>알고리즘을 실행하며 배우는 수업</h1>
+        <p class="lead">정렬과 그래프 탐색부터 NP-완전성과 근사 알고리즘까지, 개념을 읽고 Jupyter 노트북의 입력을 바꿔 결과를 확인합니다.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="ch01.html">1주차 실습 시작</a>
+          <a class="btn" href="#weeks">전체 강의 목차</a>
+        </div>
+        <p class="hero-stats">브라우저에서 실행하려면 인터넷 연결이 필요합니다. 각 주차에서 .ipynb 파일도 받을 수 있습니다.</p>
+      </div>
+      <div class="hero-term">
+        <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>6주차 예제 · 트리 탐색</span></div>
+        <pre><span class="p">In [1]</span> print(walk(tree, "A", True))
+['A', 'B', 'C', 'D', 'E', 'F']
+
+<span class="p">In [2]</span> print(walk(tree, "A", False))
+['A', 'B', 'D', 'E', 'C', 'F']</pre>
+      </div>
+    </header>
+
+    <main id="weeks" style="display: block;">
+      <section class="part-block">
+        <h2>Part I · Foundations</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch01.html">
+          <div class="chap-card-top">
+            <span class="chap-num">1주차</span>
+            <span class="chap-clrs">Ch 1–3</span>
+          </div>
+          <h3>삽입 정렬·병합 정렬과 점근 표기법</h3>
+          <p>알고리즘 실행 시간 분석과 O(n²) vs O(n lg n) 실측</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch02.html">
+          <div class="chap-card-top">
+            <span class="chap-num">2주차</span>
+            <span class="chap-clrs">Ch 4</span>
+          </div>
+          <h3>분할 정복, Strassen 행렬 곱셈과 마스터 정리</h3>
+          <p>재귀·Strassen 행렬 곱셈 구현과 마스터 정리 3가지 경우 분석</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch03.html">
+          <div class="chap-card-top">
+            <span class="chap-num">3주차</span>
+            <span class="chap-clrs">Ch 5</span>
+          </div>
+          <h3>확률적 분석과 무작위 알고리즘</h3>
+          <p>HIRE-ASSISTANT 시뮬레이션과 조화수 H_n ≈ ln n + γ 수렴</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part II · Sorting and Order Statistics</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch04.html">
+          <div class="chap-card-top">
+            <span class="chap-num">4주차</span>
+            <span class="chap-clrs">Ch 6–7</span>
+          </div>
+          <h3>힙 정렬과 퀵 정렬</h3>
+          <p>Heapsort·결정적 Quicksort·무작위 Quicksort의 정렬/무작위 입력 비교</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch05.html">
+          <div class="chap-card-top">
+            <span class="chap-num">5주차</span>
+            <span class="chap-clrs">Ch 8–9</span>
+          </div>
+          <h3>선형 시간 정렬과 순서 통계량</h3>
+          <p>계수·기수 정렬과 기댓값 선형 시간 선택(Randomized-Select)</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part III · Data Structures</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch15.html">
+          <div class="chap-card-top">
+            <span class="chap-num">6주차</span>
+            <span class="chap-clrs">Ch 10</span>
+          </div>
+          <h3>기초 자료구조와 탐색 순서</h3>
+          <p>리스트와 덱으로 작업 목록을 만들고 제거 규칙에 따라 같은 트리의 방문 순서가 어떻게 바뀌는지 관찰한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch06.html">
+          <div class="chap-card-top">
+            <span class="chap-num">7주차</span>
+            <span class="chap-clrs">Ch 11–13</span>
+          </div>
+          <h3>해시 테이블과 레드-블랙 트리</h3>
+          <p>개방 주소법 조사 횟수 시뮬레이션과 레드-블랙 트리 회전·시각화</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part IV · Advanced Design and Analysis Techniques</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch07.html">
+          <div class="chap-card-top">
+            <span class="chap-num">8주차</span>
+            <span class="chap-clrs">Ch 14</span>
+          </div>
+          <h3>동적 프로그래밍</h3>
+          <p>막대 자르기 호출 수 비교, 행렬 연쇄 곱셈, LCS 히트맵과 경로 복원</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch08.html">
+          <div class="chap-card-top">
+            <span class="chap-num">9주차</span>
+            <span class="chap-clrs">Ch 15</span>
+          </div>
+          <h3>탐욕 알고리즘</h3>
+          <p>활동 선택 타임라인, 허프만 트리 시각화와 비트 압축률 비교</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch09.html">
+          <div class="chap-card-top">
+            <span class="chap-num">10주차</span>
+            <span class="chap-clrs">Ch 16</span>
+          </div>
+          <h3>분할 상환 분석</h3>
+          <p>동적 테이블 확장·축소와 이진 카운터의 누적 평균 비용 실측</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part V · Advanced Data Structures</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch16.html">
+          <div class="chap-card-top">
+            <span class="chap-num">11주차</span>
+            <span class="chap-clrs">Ch 17–18</span>
+          </div>
+          <h3>자료구조 보강과 B-트리</h3>
+          <p>부분 트리의 크기로 순위 질의를 답하고 B-트리의 자식 분할을 한 단계씩 추적한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch10.html">
+          <div class="chap-card-top">
+            <span class="chap-num">12주차</span>
+            <span class="chap-clrs">Ch 19</span>
+          </div>
+          <h3>서로소 집합</h3>
+          <p>Union by Rank와 경로 압축의 포레스트 시각화 및 평균 탐색 깊이 비교</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part VI · Graph Algorithms</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch11.html">
+          <div class="chap-card-top">
+            <span class="chap-num">13주차</span>
+            <span class="chap-clrs">Ch 20</span>
+          </div>
+          <h3>기본 그래프 알고리즘</h3>
+          <p>BFS 최단 거리 트리, DFS 타임스탬프, 위상 정렬과 Kosaraju/CLRS 강연결 요소</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch12.html">
+          <div class="chap-card-top">
+            <span class="chap-num">14주차</span>
+            <span class="chap-clrs">Ch 21</span>
+          </div>
+          <h3>최소 신장 트리 (Kruskal · Prim)</h3>
+          <p>안전한 간선 선택으로 최소 신장 트리를 키우는 두 알고리즘</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch13.html">
+          <div class="chap-card-top">
+            <span class="chap-num">15주차</span>
+            <span class="chap-clrs">Ch 22–23</span>
+          </div>
+          <h3>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</h3>
+          <p>가중치 조건과 문제 범위에 따라 선택하는 세 최단 경로 알고리즘</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch17.html">
+          <div class="chap-card-top">
+            <span class="chap-num">16주차</span>
+            <span class="chap-clrs">Ch 25</span>
+          </div>
+          <h3>이분 그래프 최대 매칭</h3>
+          <p>학생과 프로젝트의 배정 문제에서 증가 경로가 기존 배정을 어떻게 바꾸는지 추적한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>Part VII · Selected Topics</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch18.html">
+          <div class="chap-card-top">
+            <span class="chap-num">17주차</span>
+            <span class="chap-clrs">Ch 26–27</span>
+          </div>
+          <h3>병렬 계산과 온라인 알고리즘</h3>
+          <p>합산의 작업량·깊이를 분리해 계산하고 미래 요청을 모를 때의 캐시 교체 비용을 비교한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch19.html">
+          <div class="chap-card-top">
+            <span class="chap-num">18주차</span>
+            <span class="chap-clrs">Ch 28–29</span>
+          </div>
+          <h3>행렬 연산과 선형 계획법</h3>
+          <p>가우스 소거의 행 연산을 수행하고 2변수 선형 계획의 꼭짓점을 열거한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch20.html">
+          <div class="chap-card-top">
+            <span class="chap-num">19주차</span>
+            <span class="chap-clrs">Ch 30–31</span>
+          </div>
+          <h3>FFT와 정수 알고리즘</h3>
+          <p>다항식 계수의 합성곱을 FFT로 계산하고 확장 유클리드 알고리즘으로 모듈러 역원을 구한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch21.html">
+          <div class="chap-card-top">
+            <span class="chap-num">20주차</span>
+            <span class="chap-clrs">Ch 32</span>
+          </div>
+          <h3>문자열 매칭과 접미사 배열</h3>
+          <p>모든 일치 위치를 찾는 직접 탐색을 기준으로 삼고 접미사 배열을 이용한 질의를 검증한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch22.html">
+          <div class="chap-card-top">
+            <span class="chap-num">21주차</span>
+            <span class="chap-clrs">Ch 33</span>
+          </div>
+          <h3>클러스터링과 경사하강법</h3>
+          <p>목적함수를 기록해 알고리즘의 한 단계가 결과를 개선하는 조건을 분석한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        <a class="chap-card" href="ch23.html">
+          <div class="chap-card-top">
+            <span class="chap-num">22주차</span>
+            <span class="chap-clrs">Ch 34</span>
+          </div>
+          <h3>NP-완전성과 다항 시간 환원</h3>
+          <p>독립 집합을 정점 커버로 바꾸고 증명서 검증과 해 탐색이 요구하는 연산을 비교한다.</p>
+          <div class="chap-meta">실습 2단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+      <section class="part-block">
+        <h2>종합 실습</h2>
+        <div class="chap-grid">
+        <a class="chap-card" href="ch14.html">
+          <div class="chap-card-top">
+            <span class="chap-num">23주차</span>
+            <span class="chap-clrs">Ch 24, 32, 35</span>
+          </div>
+          <h3>최대 유량 · KMP · 정점 커버 근사</h3>
+          <p>최대 유량과 최소 컷을 검증하고, 문자열 검색과 근사 알고리즘의 결과를 비교한다.</p>
+          <div class="chap-meta">실습 5단계 <span aria-hidden="true">→</span></div>
+        </a>
+        </div>
+      </section>
+    </main>
+    <footer class="notes">
+      <p>선수 지식은 Python 함수·리스트, 기초 자료구조, 이산수학입니다. 합과 확률 표기가 필요하면 교재 부록 A–C를, 행렬 연산은 부록 D를 참고하세요.</p>
+      <p>교재: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th ed., MIT Press, 2022.</p>
+    </footer>
+  </div>
+</body>
+</html>

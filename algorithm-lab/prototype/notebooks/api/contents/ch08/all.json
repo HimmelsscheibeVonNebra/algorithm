@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.293495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:32:40.013677Z",
+      "mimetype": null,
+      "name": "greedy_huffman.ipynb",
+      "path": "ch08/greedy_huffman.ipynb",
+      "size": 23658,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.293495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.293495Z",
+  "mimetype": null,
+  "name": "ch08",
+  "path": "ch08",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

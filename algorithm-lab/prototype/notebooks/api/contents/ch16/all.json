@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.297495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-13T09:22:35.083882Z",
+      "mimetype": null,
+      "name": "augmented_btree.ipynb",
+      "path": "ch16/augmented_btree.ipynb",
+      "size": 3210,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.297495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.297495Z",
+  "mimetype": null,
+  "name": "ch16",
+  "path": "ch16",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

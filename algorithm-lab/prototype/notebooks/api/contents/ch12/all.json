@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.296495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:22:23.133397Z",
+      "mimetype": null,
+      "name": "mst.ipynb",
+      "path": "ch12/mst.ipynb",
+      "size": 17491,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.295495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.295495Z",
+  "mimetype": null,
+  "name": "ch12",
+  "path": "ch12",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

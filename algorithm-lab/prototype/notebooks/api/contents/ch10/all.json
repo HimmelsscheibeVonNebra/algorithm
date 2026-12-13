@@ -1,0 +1,29 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-13T09:23:33.295495Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-08T17:23:55.869214Z",
+      "mimetype": null,
+      "name": "disjoint_sets.ipynb",
+      "path": "ch10/disjoint_sets.ipynb",
+      "size": 20466,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-13T09:23:33.294495Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-13T09:23:33.294495Z",
+  "mimetype": null,
+  "name": "ch10",
+  "path": "ch10",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}
