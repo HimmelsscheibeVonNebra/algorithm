@@ -4,7 +4,9 @@ CLRS 《Introduction to Algorithms》 4판의 목차에 맞춘 **23주 한국어
 
 ## 수업 자료 열기
 
-이 폴더에서 서버를 실행하고 브라우저로 http://127.0.0.1:8136/ 에 접속한다.
+배포된 사이트는 https://himmelsscheibevonnebra.github.io/algorithm/ 에서 연다. `main` 브랜치에 푸시하면 GitHub Actions가 `prototype/`을 GitHub Pages에 다시 배포한다.
+
+로컬에서 열려면 이 폴더에서 서버를 실행하고 브라우저로 http://127.0.0.1:8136/ 에 접속한다.
 
 ```sh
 python3 prototype/scripts/serve.py 8136
