@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,57 +89,32 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">19주차 · Part VII · Selected Topics · CLRS 4판 Ch 30–31</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch19.html">← 18주차</a> <a class="next" href="ch21.html">20주차 →</a> <a href="notebooks/lab/index.html?path=ch20%2Ffft_number_theory.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch20/fft_number_theory.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch19.html">← 18주차</a> <a class="next" href="ch21.html">20주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="19주차 안에서 이동">
+        <li><a href="ch20.html" aria-current="page" title="FFT와 정수 알고리즘">개요</a></li>
+        <li><a href="ch20-1.html" title="FFT로 다항식 곱하기">1단계</a></li>
+        <li><a href="ch20-2.html" title="최대공약수와 모듈러 역원 확인">2단계</a></li>
+        <li><a href="ch20-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>FFT와 정수 알고리즘</h1>
-      <div class="lead"><p>다항식 계수의 합성곱을 FFT로 계산하고 확장 유클리드 알고리즘으로 모듈러 역원을 구한다. <span class="muted">·</span> <a href="#notes-ch20">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>다항식 계수의 합성곱을 FFT로 계산하고 확장 유클리드 알고리즘으로 모듈러 역원을 구한다.</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch20/fft_number_theory.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch20%2Ffft_number_theory.ipynb" title="노트북 — FFT와 정수 알고리즘"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch20/fft_number_theory.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0" title="노트북 셀 실행 (0)" aria-label="FFT로 다항식 곱하기 실행">▶</button><code>FFT로 다항식 곱하기</code></div>
-              <p>길이를 충분히 0으로 채우고 값을 점별로 곱한 뒤 역변환하면 선형 합성곱이 된다. 작은 정수 계수는 반올림 후 직접 계산과 비교할 수 있다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="1" title="노트북 셀 실행 (1)" aria-label="최대공약수와 모듈러 역원 확인 실행">▶</button><code>최대공약수와 모듈러 역원 확인</code></div>
-              <p>확장 유클리드 알고리즘은 gcd(a,b)=ax+by를 만족하는 계수를 구한다. gcd(a,m)=1이면 x mod m이 a의 역원이다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch20">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>길이를 충분히 0으로 채우고 값을 점별로 곱한 뒤 역변환하면 선형 합성곱이 된다. 작은 정수 계수는 반올림 후 직접 계산과 비교할 수 있다.</li>
-        <li>확장 유클리드 알고리즘은 gcd(a,b)=ax+by를 만족하는 계수를 구한다. gcd(a,m)=1이면 x mod m이 a의 역원이다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>음수 계수를 포함하는 다항식 세 쌍을 직접 곱하는 이중 반복문을 작성해 FFT 결과와 비교하라. 9 mod 15에 역원이 없음을 최대공약수로 설명하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>제로 패딩 길이가 너무 짧으면 어떤 현상이 발생하는가?</summary><p>큰 차수의 계수가 앞쪽으로 접혀 들어가며, 선형 합성곱 대신 원형 합성곱이 계산된다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch20-1.html">1단계 · FFT로 다항식 곱하기</a><p>길이를 충분히 0으로 채우고 값을 점별로 곱한 뒤 역변환하면 선형 합성곱이 된다. 작은 정수 계수는 반올림 후 직접 계산과 비교할 수 있다.</p></li>
+          <li><a href="ch20-2.html">2단계 · 최대공약수와 모듈러 역원 확인</a><p>확장 유클리드 알고리즘은 gcd(a,b)=ax+by를 만족하는 계수를 구한다. gcd(a,m)=1이면 x mod m이 a의 역원이다.</p></li>
+          <li><a href="ch20-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch20-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch20%2Ffft_number_theory.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch20/fft_number_theory.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

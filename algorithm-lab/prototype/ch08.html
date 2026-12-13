@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,73 +89,38 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">9주차 · Part IV · Advanced Design and Analysis Techniques · CLRS 4판 Ch 15</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch07.html">← 8주차</a> <a class="next" href="ch09.html">10주차 →</a> <a href="notebooks/lab/index.html?path=ch08%2Fgreedy_huffman.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch08/greedy_huffman.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch07.html">← 8주차</a> <a class="next" href="ch09.html">10주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="9주차 안에서 이동">
+        <li><a href="ch08.html" aria-current="page" title="탐욕 알고리즘">개요</a></li>
+        <li><a href="ch08-1.html" title="셀 1~2 · 활동 선택 탐욕 알고리즘과 타임라인 시각화">1단계</a></li>
+        <li><a href="ch08-2.html" title="셀 3 · 허프만 트리 구성 및 부호표 생성">2단계</a></li>
+        <li><a href="ch08-3.html" title="셀 4 · 허프만 트리 시각화 (0/1 간선)">3단계</a></li>
+        <li><a href="ch08-4.html" title="셀 5 · 고정 길이 vs 허프만 비트 수 및 엔트로피 비교">4단계</a></li>
+        <li><a href="ch08-5.html" title="셀 6 · 연습: 분할 가능 배낭 vs 0-1 배낭">5단계</a></li>
+        <li><a href="ch08-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>탐욕 알고리즘</h1>
-      <div class="lead"><p>활동 선택 타임라인, 허프만 트리 시각화와 비트 압축률 비교 <span class="muted">·</span> <a href="#notes-ch08">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>활동 선택 타임라인, 허프만 트리 시각화와 비트 압축률 비교</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch08/greedy_huffman.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch08%2Fgreedy_huffman.ipynb" title="노트북 — 탐욕 알고리즘"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch08/greedy_huffman.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="셀 1~2 · 활동 선택 탐욕 알고리즘과 타임라인 시각화 실행">▶</button><code>셀 1~2 · 활동 선택 탐욕 알고리즘과 타임라인 시각화</code></div>
-              <p>이른 종료 시간 우선 탐욕 알고리즘을 구현·검증하고, CLRS 15.1 예제 11개 활동의 선택 결과를 간트 타임라인으로 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="셀 3 · 허프만 트리 구성 및 부호표 생성 실행">▶</button><code>셀 3 · 허프만 트리 구성 및 부호표 생성</code></div>
-              <p>최소 힙으로 CLRS 15.3 허프만 트리를 구성하고, 접두어 자유 성질과 비트 수 절감(300k -&gt; 224k, 25.3%)을 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="셀 4 · 허프만 트리 시각화 (0/1 간선) 실행">▶</button><code>셀 4 · 허프만 트리 시각화 (0/1 간선)</code></div>
-              <p>networkx와 matplotlib으로 내부 노드 합산 빈도, 리프 부호어, 0/1 분기 간선을 계층 트리로 그린다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="셀 5 · 고정 길이 vs 허프만 비트 수 및 엔트로피 비교 실행">▶</button><code>셀 5 · 고정 길이 vs 허프만 비트 수 및 엔트로피 비교</code></div>
-              <p>균등 분포, CLRS 분포, 영문 텍스트의 비트/문자 비용을 비교하고 영문 무손실 부호화·복호화를 검증한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="셀 6 · 연습: 분할 가능 배낭 vs 0-1 배낭 실행">▶</button><code>셀 6 · 연습: 분할 가능 배낭 vs 0-1 배낭</code></div>
-              <p>CLRS 15.2 배낭 예제에서 분할 가능 배낭은 탐욕(240)이 최적이지만, 0-1 배낭은 탐욕(160)이 DP(220)에 못 미침을 확인한다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch08">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>활동 선택 문제는 가장 빨리 끝나는 활동을 고르면 남은 시간 자원이 최대화되므로 교환 논증으로 전역 최적성이 증명된다.</li>
-        <li>허프만 알고리즘은 최소 빈도 두 노드를 최소 힙에서 반복 병합해 O(n lg n) 시간에 최적 접두어 자유 부호 트리를 구성한다.</li>
-        <li>허프만 부호는 빈도 편차가 큰 분포일수록 고정 길이 부호 대비 비트 수를 크게 줄이며 샤논 엔트로피 하한에 근접한다.</li>
-        <li>분할 가능 배낭은 단가순 탐욕이 최적이지만, 0-1 배낭은 남은 공간 활용 때문에 탐욕 선택 속성이 성립하지 않아 동적 프로그래밍이 필요하다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>가장 짧은 활동부터 고르는 전략이 실패하는 구간 집합을 설계하고, 가장 이른 종료 시각 전략의 결과와 비교하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>1. 활동 선택에서 가장 빨리 끝나는 활동 a1을 반드시 포함하는 최적해가 존재하는 이유는?</summary><p>임의의 최적해 A에서 가장 빨리 끝나는 활동을 a_k라 하자. a1은 전체 중 종료 시간이 가장 이르므로 f(a1) &lt;= f(a_k)이고, A에서 a_k를 a1으로 바꿔도 나머지 활동들과 겹치지 않아 크기가 같은 최적해가 된다.</p></details>
-      <details><summary>2. 허프만 부호에서 접두어 자유(prefix-free) 성질이 왜 중요한가?</summary><p>어떤 문자의 부호어도 다른 문자의 앞부분이 아니므로 구분자 없이 비트열을 앞에서부터 루트-&gt;리프로 따라가기만 하면 유일하게 즉시 복호화(decoding)할 수 있다.</p></details>
-      <details><summary>3. 0-1 배낭 문제에서 단가순 탐욕이 실패하는 이유는?</summary><p>물건을 쪼갤 수 없으므로 단가가 가장 높은 물건을 먼저 넣었을 때 남는 빈 공간에 다른 물건을 채워 넣지 못해 전체 가치가 오히려 낮아질 수 있다. CLRS 예제에서 단가순(10+20 -&gt; 가치 160)보다 남은 용량을 꽉 채우는 조합(20+30 -&gt; 가치 220)이 더 크다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch08-1.html">1단계 · 셀 1~2 · 활동 선택 탐욕 알고리즘과 타임라인 시각화</a><p>이른 종료 시간 우선 탐욕 알고리즘을 구현·검증하고, CLRS 15.1 예제 11개 활동의 선택 결과를 간트 타임라인으로 확인한다.</p></li>
+          <li><a href="ch08-2.html">2단계 · 셀 3 · 허프만 트리 구성 및 부호표 생성</a><p>최소 힙으로 CLRS 15.3 허프만 트리를 구성하고, 접두어 자유 성질과 비트 수 절감(300k -&gt; 224k, 25.3%)을 확인한다.</p></li>
+          <li><a href="ch08-3.html">3단계 · 셀 4 · 허프만 트리 시각화 (0/1 간선)</a><p>networkx와 matplotlib으로 내부 노드 합산 빈도, 리프 부호어, 0/1 분기 간선을 계층 트리로 그린다.</p></li>
+          <li><a href="ch08-4.html">4단계 · 셀 5 · 고정 길이 vs 허프만 비트 수 및 엔트로피 비교</a><p>균등 분포, CLRS 분포, 영문 텍스트의 비트/문자 비용을 비교하고 영문 무손실 부호화·복호화를 검증한다.</p></li>
+          <li><a href="ch08-5.html">5단계 · 셀 6 · 연습: 분할 가능 배낭 vs 0-1 배낭</a><p>CLRS 15.2 배낭 예제에서 분할 가능 배낭은 탐욕(240)이 최적이지만, 0-1 배낭은 탐욕(160)이 DP(220)에 못 미침을 확인한다.</p></li>
+          <li><a href="ch08-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch08-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch08%2Fgreedy_huffman.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch08/greedy_huffman.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

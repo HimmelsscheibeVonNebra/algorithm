@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,72 +89,38 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">23주차 · 종합 실습 · CLRS 4판 Ch 24, 32, 35</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch23.html">← 22주차</a> <a href="notebooks/lab/index.html?path=ch14%2Fflow_string_approx.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch14/flow_string_approx.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch23.html">← 22주차</a> </nav>
       </div>
+      <ol class="stepnav" aria-label="23주차 안에서 이동">
+        <li><a href="ch14.html" aria-current="page" title="최대 유량 · KMP · 정점 커버 근사">개요</a></li>
+        <li><a href="ch14-1.html" title="셀 1~2 · Edmonds-Karp 최대 유량 실행 및 시각화">1단계</a></li>
+        <li><a href="ch14-2.html" title="셀 3 · KMP 접두사 함수와 문자열 매칭">2단계</a></li>
+        <li><a href="ch14-3.html" title="셀 4 · KMP 접두사 표와 Naive 대비 비교 횟수 그래프">3단계</a></li>
+        <li><a href="ch14-4.html" title="셀 5 · 정점 커버 2-근사 vs 정확 최적해 실험">4단계</a></li>
+        <li><a href="ch14-5.html" title="셀 6 · 정점 커버 최적해·근사해 비교 시각화">5단계</a></li>
+        <li><a href="ch14-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>최대 유량 · KMP · 정점 커버 근사</h1>
-      <div class="lead"><p>최대 유량과 최소 컷을 검증하고, 문자열 검색과 근사 알고리즘의 결과를 비교한다. <span class="muted">·</span> <a href="#notes-ch14">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>최대 유량과 최소 컷을 검증하고, 문자열 검색과 근사 알고리즘의 결과를 비교한다.</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch14/flow_string_approx.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch14%2Fflow_string_approx.ipynb" title="노트북 — 최대 유량 · KMP · 정점 커버 근사"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch14/flow_string_approx.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="셀 1~2 · Edmonds-Karp 최대 유량 실행 및 시각화 실행">▶</button><code>셀 1~2 · Edmonds-Karp 최대 유량 실행 및 시각화</code></div>
-              <p>CLRS 24장 유량 네트워크에서 BFS 증가 경로를 찾아 최대 유량 = 최소 컷 = 23을 확인하고 flow/capacity와 컷 경계를 그린다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="셀 3 · KMP 접두사 함수와 문자열 매칭 실행">▶</button><code>셀 3 · KMP 접두사 함수와 문자열 매칭</code></div>
-              <p>CLRS 32.4절 패턴 ababaca의 접두사 함수 pi = [0,0,1,2,3,0,1]을 구하고 Naive와 KMP의 비교 횟수를 대조한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="셀 4 · KMP 접두사 표와 Naive 대비 비교 횟수 그래프 실행">▶</button><code>셀 4 · KMP 접두사 표와 Naive 대비 비교 횟수 그래프</code></div>
-              <p>pi 막대 그래프와 반복 문자열(a^(n-1)b)에서의 비교 횟수 곡선을 그려 KMP의 선형 O(n+m) 성능을 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="셀 5 · 정점 커버 2-근사 vs 정확 최적해 실험 실행">▶</button><code>셀 5 · 정점 커버 2-근사 vs 정확 최적해 실험</code></div>
-              <p>CLRS 35.1절 그래프에서 전수 탐색 최적해(크기 3), 최악 순서 2-근사해(크기 6), 무작위 200회 시험의 근사비를 비교한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="셀 6 · 정점 커버 최적해·근사해 비교 시각화 실행">▶</button><code>셀 6 · 정점 커버 최적해·근사해 비교 시각화</code></div>
-              <p>왼쪽에 최적 커버(크기 3), 오른쪽에 2-근사 커버(크기 6)와 2배 상한 증명의 핵심인 매칭 간선 A(빨간색)를 그린다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch14">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>Edmonds-Karp는 BFS로 최단 증가 경로를 선택해 O(VE^2)에 최대 유량을 구하며, 종료 시 잔여 그래프 도달 집합 S가 최소 컷을 이룬다.</li>
-        <li>KMP는 접두사 함수 pi를 O(m)에 전처리해 불일치 시 텍스트 포인터를 되돌리지 않고 O(n + m)에 문자열을 매칭한다.</li>
-        <li>APPROX-VERTEX-COVER는 서로소 간선 집합(매칭 A)의 양 끝점을 선택하므로 항상 OPT &lt;= |C| = 2|A| &lt;= 2*OPT를 보장한다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>유량 그래프의 용량 하나를 줄여 새 최대 유량과 최소 컷을 구하라. KMP에서 접두사 표를 재사용하는 이유와 정점 커버에서 매칭이 하한인 이유도 각각 한 문장으로 설명하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>1. Edmonds-Karp에서 DFS 대신 BFS로 증가 경로를 고르는 이유는 무엇인가?</summary><p>DFS 기반 Ford-Fulkerson은 큰 용량 간선 사이를 오가며 O(E|f*|)까지 느려질 수 있지만, BFS로 간선 수가 가장 적은 경로를 고르면 용량 크기와 무관하게 O(VE^2) 다항 시간이 보장된다.</p></details>
-      <details><summary>2. KMP 패턴 ababaca에서 pi[4] = 3은 무엇을 뜻하는가?</summary><p>길이 5 접두사 &quot;ababa&quot;에서 자기 자신을 제외한 접두사이자 접미사인 가장 긴 문자열이 &quot;aba&quot;(길이 3)라는 뜻이다.</p></details>
-      <details><summary>3. APPROX-VERTEX-COVER가 어떤 간선 순서에서도 2*OPT를 넘지 않는 이유는?</summary><p>알고리즘이 고른 간선 집합 A는 정점을 공유하지 않는 매칭이다. 최적 커버 C*도 A의 각 간선마다 최소 1개 정점을 골라야 하므로 |C*| &gt;= |A|이고, 근사해 크기 |C| = 2|A| &lt;= 2|C*|이다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch14-1.html">1단계 · 셀 1~2 · Edmonds-Karp 최대 유량 실행 및 시각화</a><p>CLRS 24장 유량 네트워크에서 BFS 증가 경로를 찾아 최대 유량 = 최소 컷 = 23을 확인하고 flow/capacity와 컷 경계를 그린다.</p></li>
+          <li><a href="ch14-2.html">2단계 · 셀 3 · KMP 접두사 함수와 문자열 매칭</a><p>CLRS 32.4절 패턴 ababaca의 접두사 함수 pi = [0,0,1,2,3,0,1]을 구하고 Naive와 KMP의 비교 횟수를 대조한다.</p></li>
+          <li><a href="ch14-3.html">3단계 · 셀 4 · KMP 접두사 표와 Naive 대비 비교 횟수 그래프</a><p>pi 막대 그래프와 반복 문자열(a^(n-1)b)에서의 비교 횟수 곡선을 그려 KMP의 선형 O(n+m) 성능을 확인한다.</p></li>
+          <li><a href="ch14-4.html">4단계 · 셀 5 · 정점 커버 2-근사 vs 정확 최적해 실험</a><p>CLRS 35.1절 그래프에서 전수 탐색 최적해(크기 3), 최악 순서 2-근사해(크기 6), 무작위 200회 시험의 근사비를 비교한다.</p></li>
+          <li><a href="ch14-5.html">5단계 · 셀 6 · 정점 커버 최적해·근사해 비교 시각화</a><p>왼쪽에 최적 커버(크기 3), 오른쪽에 2-근사 커버(크기 6)와 2배 상한 증명의 핵심인 매칭 간선 A(빨간색)를 그린다.</p></li>
+          <li><a href="ch14-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch14-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch14%2Fflow_string_approx.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch14/flow_string_approx.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

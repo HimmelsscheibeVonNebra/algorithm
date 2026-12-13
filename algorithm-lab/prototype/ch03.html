@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,73 +89,38 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">3주차 · Part I · Foundations · CLRS 4판 Ch 5</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch02.html">← 2주차</a> <a class="next" href="ch04.html">4주차 →</a> <a href="notebooks/lab/index.html?path=ch03%2Frandomized.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch03/randomized.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch02.html">← 2주차</a> <a class="next" href="ch04.html">4주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="3주차 안에서 이동">
+        <li><a href="ch03.html" aria-current="page" title="확률적 분석과 무작위 알고리즘">개요</a></li>
+        <li><a href="ch03-1.html" title="채용 알고리즘·셔플 구현과 균등성 검증">1단계</a></li>
+        <li><a href="ch03-2.html" title="평균 채용 횟수와 지시 변수 실측">2단계</a></li>
+        <li><a href="ch03-3.html" title="H_n ≈ ln n + γ 수렴과 1/i 법칙 시각화">3단계</a></li>
+        <li><a href="ch03-4.html" title="채용 횟수 분포와 편향 셔플 비교">4단계</a></li>
+        <li><a href="ch03-5.html" title="연습: 온라인 채용 문제와 1/e 법칙 (5.4.4)">5단계</a></li>
+        <li><a href="ch03-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>확률적 분석과 무작위 알고리즘</h1>
-      <div class="lead"><p>HIRE-ASSISTANT 시뮬레이션과 조화수 H_n ≈ ln n + γ 수렴 <span class="muted">·</span> <a href="#notes-ch03">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>HIRE-ASSISTANT 시뮬레이션과 조화수 H_n ≈ ln n + γ 수렴</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch03/randomized.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch03%2Frandomized.ipynb" title="노트북 — 확률적 분석과 무작위 알고리즘"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch03/randomized.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="채용 알고리즘·셔플 구현과 균등성 검증 실행">▶</button><code>채용 알고리즘·셔플 구현과 균등성 검증</code></div>
-              <p>HIRE-ASSISTANT와 RANDOMLY-PERMUTE를 구현하고 잘못된 셔플(PERMUTE-WITH-ALL)과의 편향 차이를 검증한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="평균 채용 횟수와 지시 변수 실측 실행">▶</button><code>평균 채용 횟수와 지시 변수 실측</code></div>
-              <p>n=5..2000 범위에서 평균 채용 횟수와 위치별 채용 확률 P(X_i=1)을 시뮬레이션한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="H_n ≈ ln n + γ 수렴과 1/i 법칙 시각화 실행">▶</button><code>H_n ≈ ln n + γ 수렴과 1/i 법칙 시각화</code></div>
-              <p>실측 평균이 조화수 H_n 및 ln n + γ에 수렴하고 각 위치 확률이 1/i과 일치함을 그린다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="채용 횟수 분포와 편향 셔플 비교 실행">▶</button><code>채용 횟수 분포와 편향 셔플 비교</code></div>
-              <p>n=1000 채용 횟수 히스토그램과 n=4의 24개 순열 빈도 분포를 비교한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="연습: 온라인 채용 문제와 1/e 법칙 (5.4.4) 실행">▶</button><code>연습: 온라인 채용 문제와 1/e 법칙 (5.4.4)</code></div>
-              <p>탐색 구간 k를 바꿔 가며 전체 1등 선발 성공률이 k ≈ n/e에서 1/e에 도달함을 확인한다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch03">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>균등 무작위 순열에서 HIRE-ASSISTANT의 기대 채용 횟수는 지시 확률 변수의 합 H_n ≈ ln n + γ이다.</li>
-        <li>i번째 지원자가 채용될 확률은 정확히 1/i이며, 각 위치의 채용 사건은 서로 독립이다.</li>
-        <li>RANDOMLY-PERMUTE는 [i, n-1] 범위에서 교환해야 n!개 순열이 균등하게 나온다.</li>
-        <li>온라인 채용 문제(ON-LINE-MAXIMUM)는 앞의 n/e명을 관찰한 뒤 기준을 넘는 첫 지원자를 뽑아 1/e ≈ 36.8% 성공률을 얻는다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>같은 크기의 입력에서 무작위 채용 실험을 반복하라. 표본 횟수에 따라 평균 채용 횟수와 조화수의 차이가 어떻게 달라지는지 기록하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>1. 지원자 수가 100명에서 10,000명으로 100배 늘어나면 평균 채용 횟수는 대략 몇 명 늘어나는가?</summary><p>약 ln(100) ≈ 4.61명만 늘어난다. 100명일 때 약 5.19명, 10,000명일 때 약 9.79명으로 증가 속도가 매우 느리다.</p></details>
-      <details><summary>2. PERMUTE-WITH-ALL이 n=4에서 균등 무작위 순열을 만들 수 없는 수론적 이유는 무엇인가?</summary><p>매 단계 n가지 선택을 n번 반복하므로 같은 확률의 실행 경로가 n^n = 256개 생기는데, 256은 순열 개수 4! = 24로 나누어떨어지지 않아 모든 순열에 같은 수의 경로를 배정할 수 없기 때문이다.</p></details>
-      <details><summary>3. 온라인 채용 문제에서 k가 너무 작거나 크면 성공률이 떨어지는 이유는 무엇인가?</summary><p>k가 너무 작으면 기준선이 낮아 1등이 나오기 전에 어중간한 지원자를 조기에 뽑아 버리고, k가 너무 크면 전체 1등이 앞선 거절 구간 k명 안에 들어갈 확률(k/n)이 커지기 때문이다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch03-1.html">1단계 · 채용 알고리즘·셔플 구현과 균등성 검증</a><p>HIRE-ASSISTANT와 RANDOMLY-PERMUTE를 구현하고 잘못된 셔플(PERMUTE-WITH-ALL)과의 편향 차이를 검증한다.</p></li>
+          <li><a href="ch03-2.html">2단계 · 평균 채용 횟수와 지시 변수 실측</a><p>n=5..2000 범위에서 평균 채용 횟수와 위치별 채용 확률 P(X_i=1)을 시뮬레이션한다.</p></li>
+          <li><a href="ch03-3.html">3단계 · H_n ≈ ln n + γ 수렴과 1/i 법칙 시각화</a><p>실측 평균이 조화수 H_n 및 ln n + γ에 수렴하고 각 위치 확률이 1/i과 일치함을 그린다.</p></li>
+          <li><a href="ch03-4.html">4단계 · 채용 횟수 분포와 편향 셔플 비교</a><p>n=1000 채용 횟수 히스토그램과 n=4의 24개 순열 빈도 분포를 비교한다.</p></li>
+          <li><a href="ch03-5.html">5단계 · 연습: 온라인 채용 문제와 1/e 법칙 (5.4.4)</a><p>탐색 구간 k를 바꿔 가며 전체 1등 선발 성공률이 k ≈ n/e에서 1/e에 도달함을 확인한다.</p></li>
+          <li><a href="ch03-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch03-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch03%2Frandomized.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch03/randomized.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

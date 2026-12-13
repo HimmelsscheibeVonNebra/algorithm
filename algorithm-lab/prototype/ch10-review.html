@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 정리 서로소 집합 · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12주</span><span class="toc-title">서로소 집합</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html" aria-current="page"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" aria-current="page" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">12주차 · 정리 · 서로소 집합</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch16.html">← 11주차</a> <a class="next" href="ch11.html">13주차 →</a></nav>
+      </div>
+      <ol class="stepnav" aria-label="12주차 안에서 이동">
+        <li><a href="ch10.html" title="서로소 집합">개요</a></li>
+        <li><a href="ch10-1.html" title="셀 1~2 · 서로소 집합 구현과 단순 합치기 vs 랭크 합치기">1단계</a></li>
+        <li><a href="ch10-2.html" title="셀 3 · 이항 트리 구성과 경로 압축 실행">2단계</a></li>
+        <li><a href="ch10-3.html" title="셀 4 · 경로 압축 전후 포레스트 시각화">3단계</a></li>
+        <li><a href="ch10-4.html" title="셀 5 · 4가지 조합의 평균 탐색 깊이 측정">4단계</a></li>
+        <li><a href="ch10-5.html" title="셀 6 · 입력 크기에 따른 평균 탐색 깊이 비교 그래프">5단계</a></li>
+        <li><a href="ch10-review.html" aria-current="page" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>핵심 정리와 확인 문제</h1>
+      <div class="lead"><p>Union by Rank와 경로 압축의 포레스트 시각화 및 평균 탐색 깊이 비교</p></div>
+    </header>
+
+    <article class="notes narrow" id="notes-ch10">
+      <h2>핵심 정리</h2>
+      <ul>
+        <li>서로소 집합 포레스트는 각 원소가 부모 포인터만 유지하여 MAKE-SET, UNION, FIND-SET을 간결하게 구현한다.</li>
+        <li>Union by Rank는 랭크가 낮은 트리를 높은 트리 아래에 붙여 원소 n개에서 트리 높이를 floor(lg n) 이하로 보장한다.</li>
+        <li>Path Compression은 find 경로상의 모든 노드를 루트에 직접 연결해 탐색한 노드뿐 아니라 그 하위 서브트리의 깊이까지 함께 줄인다.</li>
+        <li>두 휴리스틱을 함께 사용하면 m번의 연산이 O(m * alpha(n))에 수행되며, 실측 평균 탐색 깊이가 입력 크기와 무관하게 1~2 미만으로 유지된다.</li>
+      </ul>
+      <h2>제출 실습</h2><p>경로 압축 유무에 따라 반복 find의 부모 링크 이동 횟수를 비교하고, 연산의 순서를 바꾼 결과를 기록하라.</p>
+      <h2>확인 문제</h2>
+      <details><summary>1. 랭크 기반 합치기만 써도 원소 n개일 때 트리 높이가 floor(lg n)을 넘지 않는 이유는?</summary><p>랭크가 r인 트리가 만들어지려면 랭크 r-1인 두 트리가 합쳐져야 하므로, 귀납적으로 랭크 r인 트리는 최소 2^r개의 원소를 포함한다. 따라서 2^r &lt;= n 이므로 r &lt;= floor(lg n)이다.</p></details>
+      <details><summary>2. 경로 압축으로 실제 높이가 줄어드는데도 rank 값을 다시 갱신하지 않는 이유는?</summary><p>서브트리의 정확한 새 높이를 계산하려면 자식 전체를 훑어야 해 O(1) 비용이 깨진다. rank는 실제 높이가 아니라 높이의 상계(upper bound)로만 사용해도 랭크 불변식과 O(m * alpha(n)) 분할 상환 분석이 그대로 성립한다.</p></details>
+      <details><summary>3. 역 아커만 함수 alpha(n)은 실용적인 모든 입력에서 대략 얼마 이하인가?</summary><p>alpha(n) &lt;= 4이다. 관측 가능한 우주의 원자 수(약 10^80)보다 훨씬 큰 n = 2^(2^(2^65536)) - 3 까지도 alpha(n)은 4를 넘지 않아 사실상 상수로 볼 수 있다.</p></details>
+    </article>
+    <nav class="step-foot" aria-label="이전·다음"><a class="btn prev" href="ch10-5.html">← 5단계</a><a class="btn primary next" href="ch11.html">13주차 →</a></nav>
+  </div>
+</body>
+</html>

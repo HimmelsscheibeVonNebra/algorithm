@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 3단계 셀 4 · 연산 횟수와 원소당 비용 그래프 · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">5주</span><span class="toc-title">선형 시간 정렬과 순서 통계량</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html" aria-current="page"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" aria-current="page" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">5주차 · 3단계 / 5단계 · 선형 시간 정렬과 순서 통계량</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch04.html">← 4주차</a> <a class="next" href="ch15.html">6주차 →</a></nav>
+      </div>
+      <ol class="stepnav" aria-label="5주차 안에서 이동">
+        <li><a href="ch05.html" title="선형 시간 정렬과 순서 통계량">개요</a></li>
+        <li><a href="ch05-1.html" title="셀 1~2 · 계수 정렬(안정성)과 기수 정렬 추적">1단계</a></li>
+        <li><a href="ch05-2.html" title="셀 3 · 선형 정렬 vs 병합 정렬 연산량 실측">2단계</a></li>
+        <li><a href="ch05-3.html" aria-current="page" title="셀 4 · 연산 횟수와 원소당 비용 그래프">3단계</a></li>
+        <li><a href="ch05-4.html" title="셀 5 · RANDOMIZED-SELECT 구현 및 전 구간 검증">4단계</a></li>
+        <li><a href="ch05-5.html" title="셀 6 · 선택 알고리즘 기댓값 O(n) 실험 그래프">5단계</a></li>
+        <li><a href="ch05-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>셀 4 · 연산 횟수와 원소당 비용 그래프</h1>
+      <div class="lead"><p>병합 정렬의 원소당 비용이 lg n으로 증가하는 반면, 계수·기수 정렬은 상수로 평탄하게 유지됨을 확인한다.</p></div>
+    </header>
+
+    <main>
+      <section class="machine">
+        <div class="toolbar">
+          <button id="nb-run-all" type="button">▶ 이 단계 실행</button>
+          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
+          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
+          <nav class="pager step-jump" aria-label="단계 이동"><a href="ch05-2.html">← 2단계</a> <a href="ch05-4.html">4단계 →</a></nav>
+        </div>
+        <div class="term-window">
+          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch05/linear_sort_select.ipynb · 3단계 · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
+          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch05%2Flinear_sort_select.ipynb" data-first="6" data-run-end="6" data-last="6" data-total="12" title="노트북 — 셀 4 · 연산 횟수와 원소당 비용 그래프"></iframe>
+        </div>
+        <div class="hint">
+          <p><strong>▶ 이 단계 실행</strong>은 앞 단계의 코드를 보이지 않게 먼저 실행한 뒤 이 단계를 실행한다. 앞 단계에서 고친 코드도 그대로 쓰인다. 셀을 직접 고친 뒤 <code>Shift+Enter</code>로 실행해도 된다. 첫 실행 때는 파이썬 실행 환경(Pyodide)을 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p>
+          <p id="step-note" hidden>노트북의 셀 개수가 원본과 달라 이 단계만 따로 보여 줄 수 없다. 노트북 전체를 보여 주며, ▶ 는 모든 셀을 실행한다.</p>
+        </div>
+      </section>
+    </main>
+    <nav class="step-foot" aria-label="이전·다음"><a class="btn prev" href="ch05-2.html">← 2단계</a><a class="btn primary next" href="ch05-4.html">4단계 →</a></nav>
+  </div>
+
+  <script src="js/lab-notebook.js" defer></script>
+</body>
+</html>

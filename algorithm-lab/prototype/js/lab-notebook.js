@@ -5,6 +5,19 @@
   const runAll = document.getElementById("nb-run-all");
   const restart = document.getElementById("nb-restart");
   const stepButtons = Array.from(document.querySelectorAll("[data-run]"));
+  const stepNote = document.getElementById("step-note");
+
+  // A step page shows one step of the notebook: the frame names the cells of the step
+  // (data-first … data-last, counted over all cells), the last code cell to run (data-run-end)
+  // and the number of cells the notebook had when the page was generated (data-total).
+  // The whole notebook is loaded all the same, so what a student changed in an earlier step
+  // is what this step runs with.
+  const step = frame.dataset.total
+    ? { first: +frame.dataset.first, runEnd: +frame.dataset.runEnd, last: +frame.dataset.last, total: +frame.dataset.total }
+    : null;
+  let stepShown = false;      // the cells outside the step are hidden
+  let prefixRan = false;      // the cells before the step have run in the kernel that is up now
+  let countOffSince = 0;
 
   function setStatus(text, state) {
     statusEl.textContent = text;
@@ -31,9 +44,21 @@
 #jp-main-dock-panel > .lm-DockPanel-widget > * { left: 0 !important; width: 100% !important; }
 /* Closing the notebook's tab would leave an empty frame that the ▶ buttons cannot reach. */
 #jp-main-dock-panel > .lm-DockPanel-tabBar .lm-TabBar-tabCloseIcon { display: none !important; }`;
+    // A step page: nothing is drawn until the cells outside the step are folded away. Those cells
+    // keep a box (of no height) so that they can still be focused and run.
+    if (step) style.textContent += `
+.jp-Notebook:not(.lab-step-ready) .jp-Cell { visibility: hidden !important; }
+.jp-Notebook .jp-Cell.lab-off { height: 0 !important; min-height: 0 !important; margin: 0 !important;
+  padding: 0 !important; border: 0 !important; overflow: hidden !important; opacity: 0 !important;
+  pointer-events: none !important; }
+/* A cell added at the end would shift the cell positions the step is cut by. */
+.jp-Notebook-footer { display: none !important; }`;
     d.head.appendChild(style);
   }
-  frame.addEventListener("load", fitNotebookToFrame);
+  frame.addEventListener("load", () => {
+    prefixRan = false;        // a new document means a new kernel
+    fitNotebookToFrame();
+  });
   fitNotebookToFrame();
 
   // JupyterLite does not expose its application object to the embedding page, so the page
@@ -100,6 +125,24 @@
     for (let k = 0; k < count; k += 1) press(ctx.w, ctx.run);
   }
 
+  // Fold away the cells outside the step. A notebook whose cell count differs from the original
+  // (the student added or removed cells) cannot be cut by position: it is shown whole.
+  function showStep(ctx) {
+    if (!step) return;
+    const matches = ctx.cells.length === step.total;
+    countOffSince = matches ? 0 : countOffSince || Date.now();
+    if (!matches && Date.now() - countOffSince < 3000) return;   // the cells may still be arriving
+    stepShown = matches;
+    ctx.cells.forEach((cell, i) => cell.classList.toggle("lab-off", matches && (i < step.first || i > step.last)));
+    const notebook = ctx.d.querySelector(".jp-Notebook");
+    if (notebook) notebook.classList.add("lab-step-ready");
+    if (stepNote) stepNote.hidden = matches;
+  }
+  // What ▶ runs on a step page: the step, after everything before it on the first run.
+  const stepPlan = () => (prefixRan
+    ? [[step.first, step.runEnd - step.first + 1]]
+    : [[0, step.runEnd + 1]]);
+
   let ranOnce = false;
   let lastPlan = null;
   let lastPlanAt = -1e12;
@@ -129,6 +172,11 @@
   runAll.addEventListener("click", () => {
     const ctx = nb();
     if (!ctx) return;
+    if (step && stepShown) {
+      startRun(stepPlan());
+      prefixRan = true;
+      return;
+    }
     startRun([[0, ctx.cells.length - 1]]);   // the last cell is markdown: it stays selected, not run
   });
   restart.addEventListener("click", () => {
@@ -136,6 +184,7 @@
     if (!ctx) return;
     const button = ctx.d.querySelector('[data-command="notebook:restart-kernel"]');
     if (!button) return;
+    prefixRan = false;
     press(ctx.w, button);
     // The notebook asks for confirmation inside its own window; answer "Restart". Watch for the
     // dialog instead of polling on a timer: a throttled tab would delay the answer.
@@ -193,7 +242,10 @@
       const picker = /Select kernel for/.test(dialog.textContent);
       if (picker && reloadsLeft > 0 && Date.now() - lastNotebookInputAt < 10000) {
         reloadsLeft -= 1;
-        resumePlan = Date.now() - lastPlanAt < 10000 ? lastPlan : null;
+        // The new kernel starts empty, so a step is repeated together with what comes before it.
+        resumePlan = Date.now() - lastPlanAt < 10000
+          ? (step && stepShown ? [[0, step.runEnd + 1]] : lastPlan)
+          : null;
         staleTimeOrigin = ctx.w.performance.timeOrigin;
         resumeDeadline = Date.now() + 60000;
         setStatus("커널을 찾지 못해 노트북을 다시 띄운다…", "");
@@ -228,6 +280,7 @@
     lastPlanAt = Date.now();
     lastNotebookInputAt = Date.now();
     for (const [start, count] of plan) run(notebook, start, count);
+    if (step) prefixRan = true;
     return false;
   }
 
@@ -262,6 +315,7 @@
       setStatus("노트북을 불러오는 중…", "");
       return;
     }
+    showStep(notebook);
     const icon = notebook.d.querySelector(".jp-KernelStatus-icon-container > *");
     const cls = icon ? icon.className : "";
     panelEmptySince = 0;

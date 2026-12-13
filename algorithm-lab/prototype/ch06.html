@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,73 +89,38 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">7주차 · Part III · Data Structures · CLRS 4판 Ch 11–13</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch15.html">← 6주차</a> <a class="next" href="ch07.html">8주차 →</a> <a href="notebooks/lab/index.html?path=ch06%2Fhash_rbtree.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch06/hash_rbtree.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch15.html">← 6주차</a> <a class="next" href="ch07.html">8주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="7주차 안에서 이동">
+        <li><a href="ch06.html" aria-current="page" title="해시 테이블과 레드-블랙 트리">개요</a></li>
+        <li><a href="ch06-1.html" title="셀 1~2 · 개방 주소법 구현과 적재율별 시뮬레이션">1단계</a></li>
+        <li><a href="ch06-2.html" title="셀 3 · 선형 조사 vs 이중 해싱 조사 횟수 그래프">2단계</a></li>
+        <li><a href="ch06-3.html" title="셀 4 · 레드-블랙 트리 삽입·회전 구현 및 불변식 검증">3단계</a></li>
+        <li><a href="ch06-4.html" title="셀 5 · 레드-블랙 트리 시각화 (Red/Black 노드)">4단계</a></li>
+        <li><a href="ch06-5.html" title="셀 6 · 정렬 입력에서의 높이 상한 2 lg(n+1) 실험">5단계</a></li>
+        <li><a href="ch06-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>해시 테이블과 레드-블랙 트리</h1>
-      <div class="lead"><p>개방 주소법 조사 횟수 시뮬레이션과 레드-블랙 트리 회전·시각화 <span class="muted">·</span> <a href="#notes-ch06">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>개방 주소법 조사 횟수 시뮬레이션과 레드-블랙 트리 회전·시각화</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch06/hash_rbtree.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch06%2Fhash_rbtree.ipynb" title="노트북 — 해시 테이블과 레드-블랙 트리"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch06/hash_rbtree.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="셀 1~2 · 개방 주소법 구현과 적재율별 시뮬레이션 실행">▶</button><code>셀 1~2 · 개방 주소법 구현과 적재율별 시뮬레이션</code></div>
-              <p>선형 조사와 이중 해싱을 구현하고, 소수 크기 테이블(m=1009)에서 적재율 alpha = 0.1..0.9의 성공·실패 탐색 평균 조사 횟수를 측정한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="셀 3 · 선형 조사 vs 이중 해싱 조사 횟수 그래프 실행">▶</button><code>셀 3 · 선형 조사 vs 이중 해싱 조사 횟수 그래프</code></div>
-              <p>일차 군집화로 선형 조사가 급격히 악화되는 모습과 이중 해싱이 이론식 1/(1-alpha)을 따르는 차이를 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="셀 4 · 레드-블랙 트리 삽입·회전 구현 및 불변식 검증 실행">▶</button><code>셀 4 · 레드-블랙 트리 삽입·회전 구현 및 불변식 검증</code></div>
-              <p>LEFT/RIGHT-ROTATE와 RB-INSERT-FIXUP 3가지 케이스를 구현하고, CLRS 예제와 정렬 입력 1..15에서 5대 불변식을 검증한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="셀 5 · 레드-블랙 트리 시각화 (Red/Black 노드) 실행">▶</button><code>셀 5 · 레드-블랙 트리 시각화 (Red/Black 노드)</code></div>
-              <p>networkx와 matplotlib으로 CLRS 예제 트리와 정렬 입력 1..15의 균형 잡힌 레드-블랙 트리를 빨강·검정 노드로 그린다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="셀 6 · 정렬 입력에서의 높이 상한 2 lg(n+1) 실험 실행">▶</button><code>셀 6 · 정렬 입력에서의 높이 상한 2 lg(n+1) 실험</code></div>
-              <p>n = 15..1023 오름차순 삽입에서 실제 높이가 2 lg(n+1) 아래에 머물고 삽입당 평균 회전이 1회 미만임을 확인한다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch06">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>선형 조사는 연속 점유 구간이 서로 합쳐지는 일차 군집화 때문에 적재율 alpha가 커질수록 실패 탐색이 O(1/(1-alpha)^2)으로 급격히 느려진다.</li>
-        <li>이중 해싱은 m과 서로소인 보폭 h2(k)를 사용해 모든 슬롯을 고르게 순회하며, 기대 조사 횟수가 균일 해싱 이론식 1/(1-alpha)에 근접한다.</li>
-        <li>레드-블랙 트리는 5가지 색·블랙 높이 불변식을 통해 내부 노드 n개인 트리의 높이를 항상 2 lg(n+1) 이하로 보장한다.</li>
-        <li>RB-INSERT-FIXUP은 Case 1 재채색을 위로 전파하더라도 회전은 Case 2·3에서 최대 2번만 수행하고 종료하므로 삽입이 O(lg n)에 끝난다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>충돌하는 키를 같은 테이블에 넣으며 적재율별 탐사 횟수를 기록하라. 관찰 결과를 설명할 충돌 예시를 하나 추적하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>1. 이중 해싱에서 m을 소수로 두고 h2(k) = 1 + (k mod (m-1))을 쓰는 이유는?</summary><p>조사 수열이 테이블의 모든 m개 슬롯을 빠짐없이 방문하려면 h2(k)가 m과 서로소(gcd(h2(k), m) = 1)여야 한다. m이 소수이고 1 &lt;= h2(k) &lt;= m-1이면 항상 서로소가 보장된다.</p></details>
-      <details><summary>2. 적재율 alpha가 0.7~0.8을 넘으면 해시 테이블을 확장(rehashing)하는 이유는?</summary><p>그래프에서 보듯 alpha &gt; 0.7 구간부터 조사 횟수 곡선의 기울기가 급격히 가팔라진다. 특히 선형 조사는 alpha = 0.9에서 실패 탐색이 ~50회까지 치솟아 상수 시간 탐색의 이점이 사라진다.</p></details>
-      <details><summary>3. 레드-블랙 트리 삽입 한 번에서 회전은 최대 몇 번 일어나는가?</summary><p>최대 2번이다. Case 1(삼촌이 RED)은 재채색만 하고 조부모로 올라가며, 회전이 필요한 Case 2는 즉시 Case 3으로 이어지고 Case 3의 회전 뒤에는 부모가 BLACK이 되어 while 루프가 종료된다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch06-1.html">1단계 · 셀 1~2 · 개방 주소법 구현과 적재율별 시뮬레이션</a><p>선형 조사와 이중 해싱을 구현하고, 소수 크기 테이블(m=1009)에서 적재율 alpha = 0.1..0.9의 성공·실패 탐색 평균 조사 횟수를 측정한다.</p></li>
+          <li><a href="ch06-2.html">2단계 · 셀 3 · 선형 조사 vs 이중 해싱 조사 횟수 그래프</a><p>일차 군집화로 선형 조사가 급격히 악화되는 모습과 이중 해싱이 이론식 1/(1-alpha)을 따르는 차이를 확인한다.</p></li>
+          <li><a href="ch06-3.html">3단계 · 셀 4 · 레드-블랙 트리 삽입·회전 구현 및 불변식 검증</a><p>LEFT/RIGHT-ROTATE와 RB-INSERT-FIXUP 3가지 케이스를 구현하고, CLRS 예제와 정렬 입력 1..15에서 5대 불변식을 검증한다.</p></li>
+          <li><a href="ch06-4.html">4단계 · 셀 5 · 레드-블랙 트리 시각화 (Red/Black 노드)</a><p>networkx와 matplotlib으로 CLRS 예제 트리와 정렬 입력 1..15의 균형 잡힌 레드-블랙 트리를 빨강·검정 노드로 그린다.</p></li>
+          <li><a href="ch06-5.html">5단계 · 셀 6 · 정렬 입력에서의 높이 상한 2 lg(n+1) 실험</a><p>n = 15..1023 오름차순 삽입에서 실제 높이가 2 lg(n+1) 아래에 머물고 삽입당 평균 회전이 1회 미만임을 확인한다.</p></li>
+          <li><a href="ch06-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch06-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch06%2Fhash_rbtree.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch06/hash_rbtree.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

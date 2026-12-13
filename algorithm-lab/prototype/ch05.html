@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,73 +89,38 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">5주차 · Part II · Sorting and Order Statistics · CLRS 4판 Ch 8–9</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch04.html">← 4주차</a> <a class="next" href="ch15.html">6주차 →</a> <a href="notebooks/lab/index.html?path=ch05%2Flinear_sort_select.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch05/linear_sort_select.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch04.html">← 4주차</a> <a class="next" href="ch15.html">6주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="5주차 안에서 이동">
+        <li><a href="ch05.html" aria-current="page" title="선형 시간 정렬과 순서 통계량">개요</a></li>
+        <li><a href="ch05-1.html" title="셀 1~2 · 계수 정렬(안정성)과 기수 정렬 추적">1단계</a></li>
+        <li><a href="ch05-2.html" title="셀 3 · 선형 정렬 vs 병합 정렬 연산량 실측">2단계</a></li>
+        <li><a href="ch05-3.html" title="셀 4 · 연산 횟수와 원소당 비용 그래프">3단계</a></li>
+        <li><a href="ch05-4.html" title="셀 5 · RANDOMIZED-SELECT 구현 및 전 구간 검증">4단계</a></li>
+        <li><a href="ch05-5.html" title="셀 6 · 선택 알고리즘 기댓값 O(n) 실험 그래프">5단계</a></li>
+        <li><a href="ch05-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>선형 시간 정렬과 순서 통계량</h1>
-      <div class="lead"><p>계수·기수 정렬과 기댓값 선형 시간 선택(Randomized-Select) <span class="muted">·</span> <a href="#notes-ch05">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>계수·기수 정렬과 기댓값 선형 시간 선택(Randomized-Select)</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch05/linear_sort_select.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch05%2Flinear_sort_select.ipynb" title="노트북 — 선형 시간 정렬과 순서 통계량"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch05/linear_sort_select.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0,1" title="노트북 셀 실행 (0,1)" aria-label="셀 1~2 · 계수 정렬(안정성)과 기수 정렬 추적 실행">▶</button><code>셀 1~2 · 계수 정렬(안정성)과 기수 정렬 추적</code></div>
-              <p>CLRS 그림 8.2·8.3 예제에서 계수 정렬의 안정성 보존과 기수 정렬의 자릿수별 패스 결과를 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="2" title="노트북 셀 실행 (2)" aria-label="셀 3 · 선형 정렬 vs 병합 정렬 연산량 실측 실행">▶</button><code>셀 3 · 선형 정렬 vs 병합 정렬 연산량 실측</code></div>
-              <p>n = 200..8000에서 병합 정렬, 기수 정렬, 계수 정렬의 총 연산 수와 원소당 연산 수(ops/n)를 표로 비교한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="3" title="노트북 셀 실행 (3)" aria-label="셀 4 · 연산 횟수와 원소당 비용 그래프 실행">▶</button><code>셀 4 · 연산 횟수와 원소당 비용 그래프</code></div>
-              <p>병합 정렬의 원소당 비용이 lg n으로 증가하는 반면, 계수·기수 정렬은 상수로 평탄하게 유지됨을 확인한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="4" title="노트북 셀 실행 (4)" aria-label="셀 5 · RANDOMIZED-SELECT 구현 및 전 구간 검증 실행">▶</button><code>셀 5 · RANDOMIZED-SELECT 구현 및 전 구간 검증</code></div>
-              <p>무작위 분할 기반 선택 알고리즘으로 k=1..50 전 구간을 검증하고, n=1000 중앙값 탐색 시 구간 축소 과정을 추적한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="5" title="노트북 셀 실행 (5)" aria-label="셀 6 · 선택 알고리즘 기댓값 O(n) 실험 그래프 실행">▶</button><code>셀 6 · 선택 알고리즘 기댓값 O(n) 실험 그래프</code></div>
-              <p>중앙값 탐색 평균 비교 횟수를 병합 정렬 및 상한 4n과 비교하고, 200회 반복 분포가 ~3.3n 부근에 모임을 확인한다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch05">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>비교 기반 정렬은 결정 트리 리프 수가 n! 이상이어야 하므로 최악의 경우 Omega(n lg n) 하한을 갖는다.</li>
-        <li>계수 정렬은 키가 0..k 정수일 때 뒤에서 앞으로 배치해 안정성을 지키며 Theta(n + k) 시간에 정렬한다.</li>
-        <li>기수 정렬은 낮은 자릿수(LSD)부터 안정 정렬을 d회 적용해 Theta(d(n + b)) 시간에 동작한다.</li>
-        <li>RANDOMIZED-SELECT는 무작위 분할 뒤 필요한 한쪽 부분 배열만 탐색해 기댓값 Theta(n) 시간(비교 횟수 &lt; 4n)에 k번째 순서 통계량을 찾는다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>값 범위를 넓히며 계수 정렬을 실행하고 입력 크기와 값 범위를 따로 기록하라. 보조 배열이 부담이 되는 사례를 제시하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>1. 계수 정렬에서 출력 배열에 원소를 채울 때 뒤에서 앞으로 순회하는 이유는?</summary><p>누적 카운트 C[v]는 값 v 이하의 원소 개수이므로, 뒤쪽 원소부터 C[v]-1 자리에 놓고 C[v]를 1 줄여야 같은 키를 가진 원소들의 원래 상대 순서(안정성)가 유지된다.</p></details>
-      <details><summary>2. 기수 정렬의 내부 정렬이 안정적이지 않으면 어떤 문제가 발생하는가?</summary><p>상위 자릿수가 같은 두 원소를 정렬할 때 앞 패스에서 정렬해 둔 하위 자릿수 순서가 뒤섞일 수 있다. 예를 들어 457과 436은 100의 자리가 같아 이전 패스의 순서(436 &lt; 457)가 반드시 유지되어야 한다.</p></details>
-      <details><summary>3. RANDOMIZED-SELECT의 최악 시간 복잡도와 이를 O(n)으로 개선하는 방법은?</summary><p>매번 가장 극단적인 피벗이 뽑히면 구간이 1씩만 줄어 최악 Theta(n^2)가 된다. CLRS 9.3절의 SELECT는 원소를 5개씩 묶어 중앙값들의 중앙값을 피벗으로 선택해 항상 일정 비율 이상을 제거함으로써 최악 O(n)을 보장한다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch05-1.html">1단계 · 셀 1~2 · 계수 정렬(안정성)과 기수 정렬 추적</a><p>CLRS 그림 8.2·8.3 예제에서 계수 정렬의 안정성 보존과 기수 정렬의 자릿수별 패스 결과를 확인한다.</p></li>
+          <li><a href="ch05-2.html">2단계 · 셀 3 · 선형 정렬 vs 병합 정렬 연산량 실측</a><p>n = 200..8000에서 병합 정렬, 기수 정렬, 계수 정렬의 총 연산 수와 원소당 연산 수(ops/n)를 표로 비교한다.</p></li>
+          <li><a href="ch05-3.html">3단계 · 셀 4 · 연산 횟수와 원소당 비용 그래프</a><p>병합 정렬의 원소당 비용이 lg n으로 증가하는 반면, 계수·기수 정렬은 상수로 평탄하게 유지됨을 확인한다.</p></li>
+          <li><a href="ch05-4.html">4단계 · 셀 5 · RANDOMIZED-SELECT 구현 및 전 구간 검증</a><p>무작위 분할 기반 선택 알고리즘으로 k=1..50 전 구간을 검증하고, n=1000 중앙값 탐색 시 구간 축소 과정을 추적한다.</p></li>
+          <li><a href="ch05-5.html">5단계 · 셀 6 · 선택 알고리즘 기댓값 O(n) 실험 그래프</a><p>중앙값 탐색 평균 비교 횟수를 병합 정렬 및 상한 4n과 비교하고, 200회 반복 분포가 ~3.3n 부근에 모임을 확인한다.</p></li>
+          <li><a href="ch05-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch05-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch05%2Flinear_sort_select.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch05/linear_sort_select.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

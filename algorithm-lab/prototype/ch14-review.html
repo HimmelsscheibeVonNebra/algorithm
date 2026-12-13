@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>23주차 정리 최대 유량 · KMP · 정점 커버 근사 · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">23주</span><span class="toc-title">최대 유량 · KMP · 정점 커버 근사</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html" aria-current="page"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" aria-current="page" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">23주차 · 정리 · 최대 유량 · KMP · 정점 커버 근사</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch23.html">← 22주차</a> </nav>
+      </div>
+      <ol class="stepnav" aria-label="23주차 안에서 이동">
+        <li><a href="ch14.html" title="최대 유량 · KMP · 정점 커버 근사">개요</a></li>
+        <li><a href="ch14-1.html" title="셀 1~2 · Edmonds-Karp 최대 유량 실행 및 시각화">1단계</a></li>
+        <li><a href="ch14-2.html" title="셀 3 · KMP 접두사 함수와 문자열 매칭">2단계</a></li>
+        <li><a href="ch14-3.html" title="셀 4 · KMP 접두사 표와 Naive 대비 비교 횟수 그래프">3단계</a></li>
+        <li><a href="ch14-4.html" title="셀 5 · 정점 커버 2-근사 vs 정확 최적해 실험">4단계</a></li>
+        <li><a href="ch14-5.html" title="셀 6 · 정점 커버 최적해·근사해 비교 시각화">5단계</a></li>
+        <li><a href="ch14-review.html" aria-current="page" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>핵심 정리와 확인 문제</h1>
+      <div class="lead"><p>최대 유량과 최소 컷을 검증하고, 문자열 검색과 근사 알고리즘의 결과를 비교한다.</p></div>
+    </header>
+
+    <article class="notes narrow" id="notes-ch14">
+      <h2>핵심 정리</h2>
+      <ul>
+        <li>Edmonds-Karp는 BFS로 최단 증가 경로를 선택해 O(VE^2)에 최대 유량을 구하며, 종료 시 잔여 그래프 도달 집합 S가 최소 컷을 이룬다.</li>
+        <li>KMP는 접두사 함수 pi를 O(m)에 전처리해 불일치 시 텍스트 포인터를 되돌리지 않고 O(n + m)에 문자열을 매칭한다.</li>
+        <li>APPROX-VERTEX-COVER는 서로소 간선 집합(매칭 A)의 양 끝점을 선택하므로 항상 OPT &lt;= |C| = 2|A| &lt;= 2*OPT를 보장한다.</li>
+      </ul>
+      <h2>제출 실습</h2><p>유량 그래프의 용량 하나를 줄여 새 최대 유량과 최소 컷을 구하라. KMP에서 접두사 표를 재사용하는 이유와 정점 커버에서 매칭이 하한인 이유도 각각 한 문장으로 설명하라.</p>
+      <h2>확인 문제</h2>
+      <details><summary>1. Edmonds-Karp에서 DFS 대신 BFS로 증가 경로를 고르는 이유는 무엇인가?</summary><p>DFS 기반 Ford-Fulkerson은 큰 용량 간선 사이를 오가며 O(E|f*|)까지 느려질 수 있지만, BFS로 간선 수가 가장 적은 경로를 고르면 용량 크기와 무관하게 O(VE^2) 다항 시간이 보장된다.</p></details>
+      <details><summary>2. KMP 패턴 ababaca에서 pi[4] = 3은 무엇을 뜻하는가?</summary><p>길이 5 접두사 &quot;ababa&quot;에서 자기 자신을 제외한 접두사이자 접미사인 가장 긴 문자열이 &quot;aba&quot;(길이 3)라는 뜻이다.</p></details>
+      <details><summary>3. APPROX-VERTEX-COVER가 어떤 간선 순서에서도 2*OPT를 넘지 않는 이유는?</summary><p>알고리즘이 고른 간선 집합 A는 정점을 공유하지 않는 매칭이다. 최적 커버 C*도 A의 각 간선마다 최소 1개 정점을 골라야 하므로 |C*| &gt;= |A|이고, 근사해 크기 |C| = 2|A| &lt;= 2|C*|이다.</p></details>
+    </article>
+    <nav class="step-foot" aria-label="이전·다음"><a class="btn prev" href="ch14-5.html">← 5단계</a></nav>
+  </div>
+</body>
+</html>

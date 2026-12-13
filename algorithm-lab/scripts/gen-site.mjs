@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// gen-site.mjs — data/chapters/ch*.json 에서 prototype/index.html 과 prototype/ch*.html 을 생성한다.
+// gen-site.mjs — data/chapters/ch*.json 과 노트북에서 prototype/index.html 과 주차별 쪽
+// (chNN.html 개요, chNN-K.html 단계, chNN-review.html 정리)을 생성한다.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -164,30 +165,176 @@ ${partSections}
 
 await writeFile(path.join(outDir, "index.html"), indexHtml, "utf8");
 
-// 2. 주차별 실습 페이지
+// 2. 주차별 페이지: 개요(chNN.html) → 단계마다 한 쪽(chNN-K.html) → 정리(chNN-review.html)
+const PAGE_STYLE = `
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }`;
+
+// 단계가 차지하는 노트북 셀 범위. 코드 셀 앞의 마크다운 셀은 그 코드 셀의 단계에 속하고,
+// 맨 끝 마크다운 셀은 마지막 단계에 속한다.
+async function stepRanges(c) {
+  const nb = JSON.parse(await readFile(path.join(root, "jupyter-lite", "files", c.notebook), "utf8"));
+  const codeCells = nb.cells.flatMap((cell, index) => (cell.cell_type === "code" ? [index] : []));
+  const total = nb.cells.length;
+  if (nb.cells[total - 1].cell_type === "code") throw new Error(`${c.id}: the last cell must be markdown`);
+  let nextCode = 0;
+  let first = 0;
+  return c.steps.map((s, k) => {
+    for (const n of s.run.split(",").map(Number)) {
+      if (n !== nextCode) throw new Error(`${c.id}: steps must cover the code cells in order (step ${k + 1})`);
+      nextCode += 1;
+    }
+    const runEnd = codeCells[nextCode - 1];
+    if (runEnd === undefined) throw new Error(`${c.id}: step ${k + 1} names a code cell that does not exist`);
+    const isLast = k === c.steps.length - 1;
+    if (isLast && nextCode !== codeCells.length) throw new Error(`${c.id}: steps leave code cells out`);
+    const range = { first, runEnd, last: isLast ? total - 1 : runEnd, total };
+    first = runEnd + 1;
+    return range;
+  });
+}
+
+function pageHead(c, title) {
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)} · Algorithm Lab</title>
+  <link rel="icon" href="${FAVICON}">
+  <link rel="stylesheet" href="css/style.css">
+  <style>${THEME_STYLE} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>${PAGE_STYLE}
+  </style>
+</head>
+<body>
+${renderTopbar(c)}
+`;
+}
+
+let pageCount = 0;
 for (let i = 0; i < chapters.length; i += 1) {
   const c = chapters[i];
   const prev = i > 0 ? chapters[i - 1] : null;
   const next = i + 1 < chapters.length ? chapters[i + 1] : null;
+  const ranges = await stepRanges(c);
   const notebookPath = c.notebook.split("/").map(encodeURIComponent).join("/");
-  const pagerLinks = [
+  const labUrl = `notebooks/lab/index.html?path=${encodeURIComponent(c.notebook)}`;
+
+  // 주차 안의 쪽 순서: 개요, 1단계 … n단계, 정리
+  const pages = [
+    { href: `${c.id}.html`, name: "개요", title: c.title },
+    ...c.steps.map((s, k) => ({ href: `${c.id}-${k + 1}.html`, name: `${k + 1}단계`, title: s.label })),
+    { href: `${c.id}-review.html`, name: "정리", title: "핵심 정리와 확인 문제" },
+  ];
+  const stepNav = (at) => `<ol class="stepnav" aria-label="${c.week}주차 안에서 이동">
+${pages
+  .map(
+    (p, k) =>
+      `        <li><a href="${p.href}"${k === at ? ' aria-current="page"' : ""} title="${esc(p.title)}">${p.name}</a></li>`,
+  )
+  .join("\n")}
+      </ol>`;
+  const footNav = (at) => {
+    const before = at > 0
+      ? `<a class="btn prev" href="${pages[at - 1].href}">← ${pages[at - 1].name}</a>`
+      : prev ? `<a class="btn prev" href="${prev.id}.html">← ${prev.week}주차</a>` : "";
+    const after = at + 1 < pages.length
+      ? `<a class="btn primary next" href="${pages[at + 1].href}">${pages[at + 1].name} →</a>`
+      : next ? `<a class="btn primary next" href="${next.id}.html">${next.week}주차 →</a>` : "";
+    return `<nav class="step-foot" aria-label="이전·다음">${before}${after}</nav>`;
+  };
+  const weekPager = [
     prev ? `<a class="prev" href="${prev.id}.html">← ${prev.week}주차</a>` : "",
     next ? `<a class="next" href="${next.id}.html">${next.week}주차 →</a>` : "",
-    `<a href="notebooks/lab/index.html?path=${encodeURIComponent(c.notebook)}" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a>`,
-    `<a href="notebooks/files/${notebookPath}" download>.ipynb 받기</a>`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ].join(" ");
+  const head = (at, eyebrow, h1, lead) => `  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">${eyebrow}</span>
+        <nav class="pager" aria-label="주차 이동">${weekPager}</nav>
+      </div>
+      ${stepNav(at)}
+      <h1>${esc(h1)}</h1>
+      <div class="lead"><p>${esc(lead)}</p></div>
+    </header>
+`;
 
-  const stepItems = c.steps
+  // 2-1. 개요
+  const stepList = c.steps
     .map(
-      (s) => `            <li>
-              <div class="cmd"><button type="button" data-run="${esc(s.run)}" title="노트북 셀 실행 (${esc(s.run)})" aria-label="${esc(s.label)} 실행">▶</button><code>${esc(s.label)}</code></div>
-              <p>${esc(s.desc)}</p>
-            </li>`,
+      (s, k) => `          <li><a href="${c.id}-${k + 1}.html">${k + 1}단계 · ${esc(s.label)}</a><p>${esc(s.desc)}</p></li>`,
     )
     .join("\n");
+  const overviewHtml = `${pageHead(c, `${c.week}주차 ${c.title}`)}
+${head(0, `${c.week}주차 · ${esc(c.part)} · CLRS 4판 ${esc(c.clrs)}`, c.title, c.short)}
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+${stepList}
+          <li><a href="${c.id}-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="${c.id}-1.html">1단계 시작 →</a>
+        <a class="btn" href="${labUrl}" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/${notebookPath}" download>.ipynb 받기</a>
+      </p>
+    </article>
+  </div>
+</body>
+</html>
+`;
+  await writeFile(path.join(outDir, `${c.id}.html`), overviewHtml, "utf8");
 
+  // 2-2. 단계마다 한 쪽
+  for (let k = 0; k < c.steps.length; k += 1) {
+    const s = c.steps[k];
+    const r = ranges[k];
+    const stepHtml = `${pageHead(c, `${c.week}주차 ${k + 1}단계 ${s.label}`)}
+${head(k + 1, `${c.week}주차 · ${k + 1}단계 / ${c.steps.length}단계 · ${esc(c.title)}`, s.label, s.desc)}
+    <main>
+      <section class="machine">
+        <div class="toolbar">
+          <button id="nb-run-all" type="button">▶ 이 단계 실행</button>
+          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
+          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
+          <nav class="pager step-jump" aria-label="단계 이동"><a href="${pages[k].href}">← ${pages[k].name}</a> <a href="${pages[k + 2].href}">${pages[k + 2].name} →</a></nav>
+        </div>
+        <div class="term-window">
+          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>${esc(c.notebook)} · ${k + 1}단계 · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
+          <iframe id="nb" class="nb-frame" src="${labUrl}" data-first="${r.first}" data-run-end="${r.runEnd}" data-last="${r.last}" data-total="${r.total}" title="노트북 — ${esc(s.label)}"></iframe>
+        </div>
+        <div class="hint">
+          <p>${k > 0 ? "<strong>▶ 이 단계 실행</strong>은 앞 단계의 코드를 보이지 않게 먼저 실행한 뒤 이 단계를 실행한다. 앞 단계에서 고친 코드도 그대로 쓰인다. " : ""}셀을 직접 고친 뒤 <code>Shift+Enter</code>로 실행해도 된다. 첫 실행 때는 파이썬 실행 환경(Pyodide)을 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p>
+          <p id="step-note" hidden>노트북의 셀 개수가 원본과 달라 이 단계만 따로 보여 줄 수 없다. 노트북 전체를 보여 주며, ▶ 는 모든 셀을 실행한다.</p>
+        </div>
+      </section>
+    </main>
+    ${footNav(k + 1)}
+  </div>
+
+  <script src="js/lab-notebook.js" defer></script>
+</body>
+</html>
+`;
+    await writeFile(path.join(outDir, `${c.id}-${k + 1}.html`), stepHtml, "utf8");
+  }
+
+  // 2-3. 정리
   const summaryItems = (c.summary || []).map((line) => `        <li>${esc(line)}</li>`).join("\n");
   const qaItems = (c.qa || [])
     .map(
@@ -195,62 +342,9 @@ for (let i = 0; i < chapters.length; i += 1) {
         `      <details><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`,
     )
     .join("\n");
-
-  const chHtml = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${c.week}주차 ${esc(c.title)} · Algorithm Lab</title>
-  <link rel="icon" href="${FAVICON}">
-  <link rel="stylesheet" href="css/style.css">
-  <style>${THEME_STYLE} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
-  <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
-  </style>
-</head>
-<body>
-${renderTopbar(c)}
-
-  <div class="page">
-    <header class="page-head">
-      <div class="page-head-top">
-        <span class="eyebrow">${c.week}주차 · ${esc(c.part)} · CLRS 4판 ${esc(c.clrs)}</span>
-        <nav class="pager" aria-label="주차 이동">${pagerLinks}</nav>
-      </div>
-      <h1>${esc(c.title)}</h1>
-      <div class="lead"><p>${esc(c.short)} <span class="muted">·</span> <a href="#notes-${esc(c.id)}">핵심 정리 ↓</a></p></div>
-    </header>
-
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>${esc(c.notebook)} · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=${encodeURIComponent(c.notebook)}" title="노트북 — ${esc(c.title)}"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">${esc(c.notebook)}</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-${stepItems}
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-${esc(c.id)}">
+  const reviewHtml = `${pageHead(c, `${c.week}주차 정리 ${c.title}`)}
+${head(pages.length - 1, `${c.week}주차 · 정리 · ${esc(c.title)}`, "핵심 정리와 확인 문제", c.short)}
+    <article class="notes narrow" id="notes-${esc(c.id)}">
       <h2>핵심 정리</h2>
       <ul>
 ${summaryItems}
@@ -259,14 +353,13 @@ ${summaryItems}
       <h2>확인 문제</h2>
 ${qaItems}
     </article>
+    ${footNav(pages.length - 1)}
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>
 `;
-
-  await writeFile(path.join(outDir, `${c.id}.html`), chHtml, "utf8");
+  await writeFile(path.join(outDir, `${c.id}-review.html`), reviewHtml, "utf8");
+  pageCount += pages.length;
 }
 
-console.log(`Generated index.html + ${chapters.length} chapter pages in ${outDir}`);
+console.log(`Generated index.html + ${pageCount} pages for ${chapters.length} weeks in ${outDir}`);

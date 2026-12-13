@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,57 +89,32 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">18주차 · Part VII · Selected Topics · CLRS 4판 Ch 28–29</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch18.html">← 17주차</a> <a class="next" href="ch20.html">19주차 →</a> <a href="notebooks/lab/index.html?path=ch19%2Fmatrix_lp.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch19/matrix_lp.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch18.html">← 17주차</a> <a class="next" href="ch20.html">19주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="18주차 안에서 이동">
+        <li><a href="ch19.html" aria-current="page" title="행렬 연산과 선형 계획법">개요</a></li>
+        <li><a href="ch19-1.html" title="부분 피벗으로 연립방정식 풀기">1단계</a></li>
+        <li><a href="ch19-2.html" title="가능 영역의 꼭짓점에서 목적함수 비교">2단계</a></li>
+        <li><a href="ch19-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>행렬 연산과 선형 계획법</h1>
-      <div class="lead"><p>가우스 소거의 행 연산을 수행하고 2변수 선형 계획의 꼭짓점을 열거한다. <span class="muted">·</span> <a href="#notes-ch19">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>가우스 소거의 행 연산을 수행하고 2변수 선형 계획의 꼭짓점을 열거한다.</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch19/matrix_lp.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch19%2Fmatrix_lp.ipynb" title="노트북 — 행렬 연산과 선형 계획법"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch19/matrix_lp.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0" title="노트북 셀 실행 (0)" aria-label="부분 피벗으로 연립방정식 풀기 실행">▶</button><code>부분 피벗으로 연립방정식 풀기</code></div>
-              <p>절댓값이 가장 큰 열 후보를 피벗으로 골라 행을 바꾼다. 아래 행을 소거한 뒤 뒤에서부터 대입한다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="1" title="노트북 셀 실행 (1)" aria-label="가능 영역의 꼭짓점에서 목적함수 비교 실행">▶</button><code>가능 영역의 꼭짓점에서 목적함수 비교</code></div>
-              <p>비어 있지 않은 유계 다각형의 선형 목적함수에는 꼭짓점 최적해가 있다. 이 실습에서는 경계선 교점을 계산하고 모든 제약을 만족하는 점을 남긴다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch19">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>절댓값이 가장 큰 열 후보를 피벗으로 골라 행을 바꾼다. 아래 행을 소거한 뒤 뒤에서부터 대입한다.</li>
-        <li>비어 있지 않은 유계 다각형의 선형 목적함수에는 꼭짓점 최적해가 있다. 이 실습에서는 경계선 교점을 계산하고 모든 제약을 만족하는 점을 남긴다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>목적함수를 x+y로 바꿔 최적 꼭짓점을 모두 출력하고, 그 꼭짓점 사이의 점도 최적임을 식으로 설명하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>이 꼭짓점 열거 실습의 적용 범위는?</summary><p>유계인 2차원 가능 영역을 대상으로 한다. 일반 차원의 문제나 비유계 여부를 판정하는 구현에는 별도의 알고리즘이 필요하다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch19-1.html">1단계 · 부분 피벗으로 연립방정식 풀기</a><p>절댓값이 가장 큰 열 후보를 피벗으로 골라 행을 바꾼다. 아래 행을 소거한 뒤 뒤에서부터 대입한다.</p></li>
+          <li><a href="ch19-2.html">2단계 · 가능 영역의 꼭짓점에서 목적함수 비교</a><p>비어 있지 않은 유계 다각형의 선형 목적함수에는 꼭짓점 최적해가 있다. 이 실습에서는 경계선 교점을 계산하고 모든 제약을 만족하는 점을 남긴다.</p></li>
+          <li><a href="ch19-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch19-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch19%2Fmatrix_lp.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch19/matrix_lp.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

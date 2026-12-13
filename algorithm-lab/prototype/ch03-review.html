@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 정리 확률적 분석과 무작위 알고리즘 · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">3주</span><span class="toc-title">확률적 분석과 무작위 알고리즘</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html" aria-current="page"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" aria-current="page" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">3주차 · 정리 · 확률적 분석과 무작위 알고리즘</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch02.html">← 2주차</a> <a class="next" href="ch04.html">4주차 →</a></nav>
+      </div>
+      <ol class="stepnav" aria-label="3주차 안에서 이동">
+        <li><a href="ch03.html" title="확률적 분석과 무작위 알고리즘">개요</a></li>
+        <li><a href="ch03-1.html" title="채용 알고리즘·셔플 구현과 균등성 검증">1단계</a></li>
+        <li><a href="ch03-2.html" title="평균 채용 횟수와 지시 변수 실측">2단계</a></li>
+        <li><a href="ch03-3.html" title="H_n ≈ ln n + γ 수렴과 1/i 법칙 시각화">3단계</a></li>
+        <li><a href="ch03-4.html" title="채용 횟수 분포와 편향 셔플 비교">4단계</a></li>
+        <li><a href="ch03-5.html" title="연습: 온라인 채용 문제와 1/e 법칙 (5.4.4)">5단계</a></li>
+        <li><a href="ch03-review.html" aria-current="page" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>핵심 정리와 확인 문제</h1>
+      <div class="lead"><p>HIRE-ASSISTANT 시뮬레이션과 조화수 H_n ≈ ln n + γ 수렴</p></div>
+    </header>
+
+    <article class="notes narrow" id="notes-ch03">
+      <h2>핵심 정리</h2>
+      <ul>
+        <li>균등 무작위 순열에서 HIRE-ASSISTANT의 기대 채용 횟수는 지시 확률 변수의 합 H_n ≈ ln n + γ이다.</li>
+        <li>i번째 지원자가 채용될 확률은 정확히 1/i이며, 각 위치의 채용 사건은 서로 독립이다.</li>
+        <li>RANDOMLY-PERMUTE는 [i, n-1] 범위에서 교환해야 n!개 순열이 균등하게 나온다.</li>
+        <li>온라인 채용 문제(ON-LINE-MAXIMUM)는 앞의 n/e명을 관찰한 뒤 기준을 넘는 첫 지원자를 뽑아 1/e ≈ 36.8% 성공률을 얻는다.</li>
+      </ul>
+      <h2>제출 실습</h2><p>같은 크기의 입력에서 무작위 채용 실험을 반복하라. 표본 횟수에 따라 평균 채용 횟수와 조화수의 차이가 어떻게 달라지는지 기록하라.</p>
+      <h2>확인 문제</h2>
+      <details><summary>1. 지원자 수가 100명에서 10,000명으로 100배 늘어나면 평균 채용 횟수는 대략 몇 명 늘어나는가?</summary><p>약 ln(100) ≈ 4.61명만 늘어난다. 100명일 때 약 5.19명, 10,000명일 때 약 9.79명으로 증가 속도가 매우 느리다.</p></details>
+      <details><summary>2. PERMUTE-WITH-ALL이 n=4에서 균등 무작위 순열을 만들 수 없는 수론적 이유는 무엇인가?</summary><p>매 단계 n가지 선택을 n번 반복하므로 같은 확률의 실행 경로가 n^n = 256개 생기는데, 256은 순열 개수 4! = 24로 나누어떨어지지 않아 모든 순열에 같은 수의 경로를 배정할 수 없기 때문이다.</p></details>
+      <details><summary>3. 온라인 채용 문제에서 k가 너무 작거나 크면 성공률이 떨어지는 이유는 무엇인가?</summary><p>k가 너무 작으면 기준선이 낮아 1등이 나오기 전에 어중간한 지원자를 조기에 뽑아 버리고, k가 너무 크면 전체 1등이 앞선 거절 구간 k명 안에 들어갈 확률(k/n)이 커지기 때문이다.</p></details>
+    </article>
+    <nav class="step-foot" aria-label="이전·다음"><a class="btn prev" href="ch03-5.html">← 5단계</a><a class="btn primary next" href="ch04.html">4주차 →</a></nav>
+  </div>
+</body>
+</html>

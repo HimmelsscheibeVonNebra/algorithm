@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,57 +89,32 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">11주차 · Part V · Advanced Data Structures · CLRS 4판 Ch 17–18</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch09.html">← 10주차</a> <a class="next" href="ch10.html">12주차 →</a> <a href="notebooks/lab/index.html?path=ch16%2Faugmented_btree.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch16/augmented_btree.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch09.html">← 10주차</a> <a class="next" href="ch10.html">12주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="11주차 안에서 이동">
+        <li><a href="ch16.html" aria-current="page" title="자료구조 보강과 B-트리">개요</a></li>
+        <li><a href="ch16-1.html" title="부분 트리 크기로 k번째 원소 찾기">1단계</a></li>
+        <li><a href="ch16-2.html" title="가득 찬 B-트리 리프 분할">2단계</a></li>
+        <li><a href="ch16-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>자료구조 보강과 B-트리</h1>
-      <div class="lead"><p>부분 트리의 크기로 순위 질의를 답하고 B-트리의 자식 분할을 한 단계씩 추적한다. <span class="muted">·</span> <a href="#notes-ch16">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>부분 트리의 크기로 순위 질의를 답하고 B-트리의 자식 분할을 한 단계씩 추적한다.</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch16/augmented_btree.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch16%2Faugmented_btree.ipynb" title="노트북 — 자료구조 보강과 B-트리"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch16/augmented_btree.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0" title="노트북 셀 실행 (0)" aria-label="부분 트리 크기로 k번째 원소 찾기 실행">▶</button><code>부분 트리 크기로 k번째 원소 찾기</code></div>
-              <p>각 노드에 부분 트리 크기를 저장하면 왼쪽 크기와 k를 비교해 한 방향으로만 내려간다. 질의 비용은 O(h)다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="1" title="노트북 셀 실행 (1)" aria-label="가득 찬 B-트리 리프 분할 실행">▶</button><code>가득 찬 B-트리 리프 분할</code></div>
-              <p>최소 차수 t의 가득 찬 자식은 키 2t−1개를 가진다. 중앙 키가 부모로 올라가고 두 새 자식에는 각각 t−1개가 남는다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch16">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>각 노드에 부분 트리 크기를 저장하면 왼쪽 크기와 k를 비교해 한 방향으로만 내려간다. 질의 비용은 O(h)다.</li>
-        <li>최소 차수 t의 가득 찬 자식은 키 2t−1개를 가진다. 중앙 키가 부모로 올라가고 두 새 자식에는 각각 t−1개가 남는다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>오른쪽 자식을 분할하는 예제와 t=3인 예제를 각각 만들고 키 순서 및 분할 후 점유율을 검증하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>회전 뒤 부분 트리 크기는 어떤 순서로 갱신하는가?</summary><p>자식 링크를 다 바꾼 뒤 아래로 내려간 노드부터 크기를 다시 계산하고 새 부모를 계산한다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch16-1.html">1단계 · 부분 트리 크기로 k번째 원소 찾기</a><p>각 노드에 부분 트리 크기를 저장하면 왼쪽 크기와 k를 비교해 한 방향으로만 내려간다. 질의 비용은 O(h)다.</p></li>
+          <li><a href="ch16-2.html">2단계 · 가득 찬 B-트리 리프 분할</a><p>최소 차수 t의 가득 찬 자식은 키 2t−1개를 가진다. 중앙 키가 부모로 올라가고 두 새 자식에는 각각 t−1개가 남는다.</p></li>
+          <li><a href="ch16-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch16-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch16%2Faugmented_btree.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch16/augmented_btree.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

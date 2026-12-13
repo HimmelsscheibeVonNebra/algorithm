@@ -8,9 +8,21 @@
   <link rel="stylesheet" href="css/style.css">
   <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
   <style>
-    .machine { flex: 1 1 720px; }
-    .guide { flex: 0 1 340px; }
-    .nb-frame { display: block; width: 100%; height: min(84vh, 920px); border: 0; background: Canvas; }
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
   </style>
 </head>
 <body>
@@ -77,57 +89,32 @@
     <header class="page-head">
       <div class="page-head-top">
         <span class="eyebrow">22주차 · Part VII · Selected Topics · CLRS 4판 Ch 34</span>
-        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch22.html">← 21주차</a> <a class="next" href="ch14.html">23주차 →</a> <a href="notebooks/lab/index.html?path=ch23%2Fnp_completeness.ipynb" target="_blank" rel="noopener">JupyterLab 새 탭 ↗</a> <a href="notebooks/files/ch23/np_completeness.ipynb" download>.ipynb 받기</a></nav>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch22.html">← 21주차</a> <a class="next" href="ch14.html">23주차 →</a></nav>
       </div>
+      <ol class="stepnav" aria-label="22주차 안에서 이동">
+        <li><a href="ch23.html" aria-current="page" title="NP-완전성과 다항 시간 환원">개요</a></li>
+        <li><a href="ch23-1.html" title="독립 집합과 정점 커버의 증명서 검증">1단계</a></li>
+        <li><a href="ch23-2.html" title="결정 문제의 크기 조건을 바꿔 확인">2단계</a></li>
+        <li><a href="ch23-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
       <h1>NP-완전성과 다항 시간 환원</h1>
-      <div class="lead"><p>독립 집합을 정점 커버로 바꾸고 증명서 검증과 해 탐색이 요구하는 연산을 비교한다. <span class="muted">·</span> <a href="#notes-ch23">핵심 정리 ↓</a></p></div>
+      <div class="lead"><p>독립 집합을 정점 커버로 바꾸고 증명서 검증과 해 탐색이 요구하는 연산을 비교한다.</p></div>
     </header>
 
-    <main>
-      <section class="machine">
-        <div class="toolbar">
-          <button id="nb-run-all" type="button">▶ 모두 실행</button>
-          <button id="nb-restart" type="button">↻ 커널 다시 시작</button>
-          <span id="status" role="status" data-state="">노트북을 불러오는 중…</span>
-        </div>
-        <div class="term-window">
-          <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>ch23/np_completeness.ipynb · JupyterLite — 내 브라우저 안에서 실행된다</span></div>
-          <iframe id="nb" class="nb-frame" src="notebooks/lab/index.html?path=ch23%2Fnp_completeness.ipynb" title="노트북 — NP-완전성과 다항 시간 환원"></iframe>
-        </div>
-        <div class="hint"><p>첫 실행 때는 브라우저가 파이썬 실행 환경(Pyodide)과 패키지를 내려받아 시간이 더 걸린다. 고친 노트북은 자기 브라우저 저장소에만 남는다.</p></div>
-      </section>
-
-      <aside class="guide">
-        <section class="ex-panel">
-          <h2>노트북 실험 <span class="muted">ch23/np_completeness.ipynb</span></h2>
-          <h3>실행 순서</h3>
-          <ol class="steps">
-            <li>
-              <div class="cmd"><button type="button" data-run="0" title="노트북 셀 실행 (0)" aria-label="독립 집합과 정점 커버의 증명서 검증 실행">▶</button><code>독립 집합과 정점 커버의 증명서 검증</code></div>
-              <p>S가 독립 집합이라는 조건은 모든 간선의 양 끝이 동시에 S에 속하지 않는다는 뜻이다. 이는 여집합이 모든 간선을 덮는다는 조건과 동치다.</p>
-            </li>
-            <li>
-              <div class="cmd"><button type="button" data-run="1" title="노트북 셀 실행 (1)" aria-label="결정 문제의 크기 조건을 바꿔 확인 실행">▶</button><code>결정 문제의 크기 조건을 바꿔 확인</code></div>
-              <p>크기 k 이상 독립 집합의 존재는 크기 |V|−k 이하 정점 커버의 존재와 동치다. 환원은 간선을 유지하고 임계값을 바꾼다.</p>
-            </li>
-          </ol>
-          <p class="callout">노트북 안의 셀을 직접 고쳐도 된다. 셀을 고른 뒤 <code>Shift+Enter</code>로 실행하고, 꼬였으면 <strong>↻ 커널 다시 시작</strong> 뒤 다시 실행한다.</p>
-        </section>
-      </aside>
-    </main>
-
-    <article class="notes" id="notes-ch23">
-      <h2>핵심 정리</h2>
-      <ul>
-        <li>S가 독립 집합이라는 조건은 모든 간선의 양 끝이 동시에 S에 속하지 않는다는 뜻이다. 이는 여집합이 모든 간선을 덮는다는 조건과 동치다.</li>
-        <li>크기 k 이상 독립 집합의 존재는 크기 |V|−k 이하 정점 커버의 존재와 동치다. 환원은 간선을 유지하고 임계값을 바꾼다.</li>
-      </ul>
-      <h2>제출 실습</h2><p>삼각형과 별 그래프에서도 모든 임계값을 검증하라. 코드 출력과 별도로 환원의 양방향 증명과 변환 비용을 제출하라.</p>
-      <h2>확인 문제</h2>
-      <details><summary>검증 함수가 다항 시간이라는 사실로부터 무엇을 알 수 있는가?</summary><p>증명서의 길이가 입력 크기에 대해 다항식으로 제한되고 검증이 다항 시간이면 결정 문제가 NP에 속한다. NP-난해성에는 알려진 NP-난해 문제에서의 별도 환원이 필요하다.</p></details>
+    <article class="notes narrow">
+      <h2>실험 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 쪽에는 그 단계의 셀만 보인다.</p>
+      <ol class="step-list">
+          <li><a href="ch23-1.html">1단계 · 독립 집합과 정점 커버의 증명서 검증</a><p>S가 독립 집합이라는 조건은 모든 간선의 양 끝이 동시에 S에 속하지 않는다는 뜻이다. 이는 여집합이 모든 간선을 덮는다는 조건과 동치다.</p></li>
+          <li><a href="ch23-2.html">2단계 · 결정 문제의 크기 조건을 바꿔 확인</a><p>크기 k 이상 독립 집합의 존재는 크기 |V|−k 이하 정점 커버의 존재와 동치다. 환원은 간선을 유지하고 임계값을 바꾼다.</p></li>
+          <li><a href="ch23-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="ch23-1.html">1단계 시작 →</a>
+        <a class="btn" href="notebooks/lab/index.html?path=ch23%2Fnp_completeness.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="notebooks/files/ch23/np_completeness.ipynb" download>.ipynb 받기</a>
+      </p>
     </article>
   </div>
-
-  <script src="js/lab-notebook.js" defer></script>
 </body>
 </html>

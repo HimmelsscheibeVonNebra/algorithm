@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 정리 최소 신장 트리 (Kruskal · Prim) · Algorithm Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffffff'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style>:root{--logo-bg: #0f766e; --logo-fg: #ffffff; --accent: #0f766e; --accent-strong: #115e59; --accent-soft: #ccfbf1;}@media (prefers-color-scheme: dark){:root{--accent: #5eead4; --accent-strong: #99f6e4; --accent-soft: #134e4a; --accent-text: #042f2e;}} .toc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;}</style>
+  <style>
+    .stepnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; padding: 0; list-style: none; }
+    .stepnav a { display: inline-block; padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: inherit; font-size: 13.5px; text-decoration: none; }
+    .stepnav a:hover { border-color: var(--accent); }
+    .stepnav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .machine { flex: 1 1 100%; }
+    .nb-frame { display: block; width: 100%; height: min(78vh, 860px); border: 0; background: Canvas; }
+    .step-jump { margin-left: auto; }
+    .step-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .step-foot .next { margin-left: auto; }
+    .step-list { margin: 0; padding: 0; list-style: none; }
+    .step-list li { padding: 12px 0; border-top: 1px solid var(--border); }
+    .step-list li:first-child { border-top: 0; }
+    .step-list a { font-weight: 600; }
+    .step-list p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+    .narrow { max-width: 860px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Algorithm Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14주</span><span class="toc-title">최소 신장 트리 (Kruskal · Prim)</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="ch01.html"><span class="toc-num">1</span><span>삽입 정렬·병합 정렬과 점근 표기법</span></a></li>
+          <li><a href="ch02.html"><span class="toc-num">2</span><span>분할 정복, Strassen 행렬 곱셈과 마스터 정리</span></a></li>
+          <li><a href="ch03.html"><span class="toc-num">3</span><span>확률적 분석과 무작위 알고리즘</span></a></li>
+          <li><a href="ch04.html"><span class="toc-num">4</span><span>힙 정렬과 퀵 정렬</span></a></li>
+          <li><a href="ch05.html"><span class="toc-num">5</span><span>선형 시간 정렬과 순서 통계량</span></a></li>
+          <li><a href="ch15.html"><span class="toc-num">6</span><span>기초 자료구조와 탐색 순서</span></a></li>
+          <li><a href="ch06.html"><span class="toc-num">7</span><span>해시 테이블과 레드-블랙 트리</span></a></li>
+          <li><a href="ch07.html"><span class="toc-num">8</span><span>동적 프로그래밍</span></a></li>
+          <li><a href="ch08.html"><span class="toc-num">9</span><span>탐욕 알고리즘</span></a></li>
+          <li><a href="ch09.html"><span class="toc-num">10</span><span>분할 상환 분석</span></a></li>
+          <li><a href="ch16.html"><span class="toc-num">11</span><span>자료구조 보강과 B-트리</span></a></li>
+          <li><a href="ch10.html"><span class="toc-num">12</span><span>서로소 집합</span></a></li>
+          <li><a href="ch11.html"><span class="toc-num">13</span><span>기본 그래프 알고리즘</span></a></li>
+          <li><a href="ch12.html" aria-current="page"><span class="toc-num">14</span><span>최소 신장 트리 (Kruskal · Prim)</span></a></li>
+          <li><a href="ch13.html"><span class="toc-num">15</span><span>최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)</span></a></li>
+          <li><a href="ch17.html"><span class="toc-num">16</span><span>이분 그래프 최대 매칭</span></a></li>
+          <li><a href="ch18.html"><span class="toc-num">17</span><span>병렬 계산과 온라인 알고리즘</span></a></li>
+          <li><a href="ch19.html"><span class="toc-num">18</span><span>행렬 연산과 선형 계획법</span></a></li>
+          <li><a href="ch20.html"><span class="toc-num">19</span><span>FFT와 정수 알고리즘</span></a></li>
+          <li><a href="ch21.html"><span class="toc-num">20</span><span>문자열 매칭과 접미사 배열</span></a></li>
+          <li><a href="ch22.html"><span class="toc-num">21</span><span>클러스터링과 경사하강법</span></a></li>
+          <li><a href="ch23.html"><span class="toc-num">22</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="ch14.html"><span class="toc-num">23</span><span>최대 유량 · KMP · 정점 커버 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="ch01.html" title="Ch 1–3 · 삽입 정렬·병합 정렬과 점근 표기법">1</a>
+        <a href="ch02.html" title="Ch 4 · 분할 정복, Strassen 행렬 곱셈과 마스터 정리">2</a>
+        <a href="ch03.html" title="Ch 5 · 확률적 분석과 무작위 알고리즘">3</a>
+        <a href="ch04.html" title="Ch 6–7 · 힙 정렬과 퀵 정렬">4</a>
+        <a href="ch05.html" title="Ch 8–9 · 선형 시간 정렬과 순서 통계량">5</a>
+        <a href="ch15.html" title="Ch 10 · 기초 자료구조와 탐색 순서">6</a>
+        <a href="ch06.html" title="Ch 11–13 · 해시 테이블과 레드-블랙 트리">7</a>
+        <a href="ch07.html" title="Ch 14 · 동적 프로그래밍">8</a>
+        <a href="ch08.html" title="Ch 15 · 탐욕 알고리즘">9</a>
+        <a href="ch09.html" title="Ch 16 · 분할 상환 분석">10</a>
+        <a href="ch16.html" title="Ch 17–18 · 자료구조 보강과 B-트리">11</a>
+        <a href="ch10.html" title="Ch 19 · 서로소 집합">12</a>
+        <a href="ch11.html" title="Ch 20 · 기본 그래프 알고리즘">13</a>
+        <a href="ch12.html" aria-current="page" title="Ch 21 · 최소 신장 트리 (Kruskal · Prim)">14</a>
+        <a href="ch13.html" title="Ch 22–23 · 최단 경로 (Bellman-Ford · Dijkstra · Floyd-Warshall)">15</a>
+        <a href="ch17.html" title="Ch 25 · 이분 그래프 최대 매칭">16</a>
+        <a href="ch18.html" title="Ch 26–27 · 병렬 계산과 온라인 알고리즘">17</a>
+        <a href="ch19.html" title="Ch 28–29 · 행렬 연산과 선형 계획법">18</a>
+        <a href="ch20.html" title="Ch 30–31 · FFT와 정수 알고리즘">19</a>
+        <a href="ch21.html" title="Ch 32 · 문자열 매칭과 접미사 배열">20</a>
+        <a href="ch22.html" title="Ch 33 · 클러스터링과 경사하강법">21</a>
+        <a href="ch23.html" title="Ch 34 · NP-완전성과 다항 시간 환원">22</a>
+        <a href="ch14.html" title="Ch 24, 32, 35 · 최대 유량 · KMP · 정점 커버 근사">23</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">14주차 · 정리 · 최소 신장 트리 (Kruskal · Prim)</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="ch11.html">← 13주차</a> <a class="next" href="ch13.html">15주차 →</a></nav>
+      </div>
+      <ol class="stepnav" aria-label="14주차 안에서 이동">
+        <li><a href="ch12.html" title="최소 신장 트리 (Kruskal · Prim)">개요</a></li>
+        <li><a href="ch12-1.html" title="셀 1~2 · 그래프 구성과 Kruskal(Union-Find) 실행">1단계</a></li>
+        <li><a href="ch12-2.html" title="셀 3 · Kruskal 단계별 MST 성장 시각화">2단계</a></li>
+        <li><a href="ch12-3.html" title="셀 4 · Prim(heapq) 구현과 단계 기록">3단계</a></li>
+        <li><a href="ch12-4.html" title="셀 5 · Prim 단계별 트리 확장 시각화">4단계</a></li>
+        <li><a href="ch12-5.html" title="셀 6 · Kruskal vs Prim 결과·가중치 비교">5단계</a></li>
+        <li><a href="ch12-review.html" aria-current="page" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>핵심 정리와 확인 문제</h1>
+      <div class="lead"><p>안전한 간선 선택으로 최소 신장 트리를 키우는 두 알고리즘</p></div>
+    </header>
+
+    <article class="notes narrow" id="notes-ch12">
+      <h2>핵심 정리</h2>
+      <ul>
+        <li>컷 성질(Cut Property): 어떤 컷을 가로지르는 최소 가중치 간선은 항상 MST에 포함할 수 있는 안전한 간선이다.</li>
+        <li>Kruskal은 간선 정렬과 Union-Find(경로 압축 + 랭크 합치기)로 숲을 하나로 합치며 O(E lg V)에 동작한다.</li>
+        <li>Prim은 한 정점에서 단일 트리를 확장하며 이진 힙으로 O(E lg V), 조밀 그래프에서는 배열 기반으로 O(V^2)에 동작한다.</li>
+        <li>동률 가중치 간선이 있으면 MST 모양은 여러 개일 수 있지만 최소 총 가중치는 항상 유일하다(예제: 37).</li>
+      </ul>
+      <h2>제출 실습</h2><p>가중치가 같은 간선을 포함하는 그래프를 만들어 두 최소 신장 트리 후보가 같은 비용을 갖는지 비교하라.</p>
+      <h2>확인 문제</h2>
+      <details><summary>1. Kruskal은 (a, h)를, Prim은 (b, c)를 선택했는데 둘 다 올바른 MST인가?</summary><p>그렇다. 두 간선의 가중치가 모두 8이고, 어느 쪽을 넣더라도 9개 정점을 사이클 없이 잇는 총 가중치 37의 신장 트리가 된다.</p></details>
+      <details><summary>2. 모든 간선의 가중치가 서로 다르면 MST는 유일한가?</summary><p>유일하다. 매 컷을 가로지르는 최소 가중치 간선이 단 하나로 결정되므로 모든 MST는 반드시 같은 간선 집합을 포함한다.</p></details>
+      <details><summary>3. Prim 구현에서 heapq에 낡은 항목(stale)이 생기는 이유는 무엇인가?</summary><p>파이썬 heapq는 힙 안 원소의 키를 제자리에서 줄이는 decrease-key를 제공하지 않아, 더 가벼운 간선이 발견될 때마다 새 항목을 넣고 이미 방문한 정점은 pop 시점에 건너뛰기 때문이다.</p></details>
+    </article>
+    <nav class="step-foot" aria-label="이전·다음"><a class="btn prev" href="ch12-5.html">← 5단계</a><a class="btn primary next" href="ch13.html">15주차 →</a></nav>
+  </div>
+</body>
+</html>

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // check-headless.mjs — 캐시 없는 헤드리스 Chrome에서 페이지를 실제 입력으로 끝까지 확인한다.
 //
-//   node scripts/check-headless.mjs <페이지 주소> [--cells 14] [--shots <폴더>] [--slow]
+//   node scripts/check-headless.mjs <단계 쪽 주소> [--cells 11] [--shots <폴더>] [--slow]
 //
 // 예) 로컬 서버를 열어 둔 뒤
-//       node scripts/check-headless.mjs http://127.0.0.1:8136/ --shots /tmp/algolab-shots
+//       node scripts/check-headless.mjs http://127.0.0.1:8136/ch01-3.html --shots /tmp/algolab-shots
+//
+// 주소는 단계 쪽(chNN-K.html)이다. 셀 개수는 쪽에 적힌 값(data-total)을 쓰며 --cells 로 바꿀 수 있다.
 //
 // JupyterLite나 노트북, 페이지를 고친 뒤에 돌린다. 입력은 브라우저가 만드는 신뢰된 마우스 이벤트다.
 // 사용자 데이터 폴더는 임시 폴더에 새로 만들었다가 지우므로 항상 첫 방문(캐시 없음) 상태다.
@@ -12,9 +14,10 @@
 // 파이썬 실행 환경은 CDN에서 받으므로 인터넷이 연결되어 있어야 한다.
 //
 // 순서
-//   1. 첫 방문 → ▶ 단계마다 → 커널 다시 시작 → 모두 실행 → 자동 저장
+//   1. 첫 방문 → 이 단계의 셀만 보이는가 → ▶ (앞 단계 + 이 단계) → ▶ (이 단계만) →
+//      커널 다시 시작 → ▶ → ▶ → 자동 저장
 //   2. 백그라운드 탭에서 다시 열기(학생들이 링크를 새 탭으로 열어 두는 경우) →
-//      앞으로 가져온 뒤 창이 남지 않는가 → 첫 ▶ 로 커널이 시작되는가 → 모두 실행
+//      앞으로 가져온 뒤 창이 남지 않는가 → 첫 ▶ 로 커널이 시작되는가 → ▶ 한 번 더
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -27,13 +30,13 @@ const option = (name) => {
   const i = args.indexOf(name);
   return i === -1 ? undefined : args[i + 1];
 };
-const EXPECTED_CELLS = Number(option("--cells") || 14);
+let EXPECTED_CELLS = Number(option("--cells") || 0);   // 0: 쪽에 적힌 data-total
 const shotDir = option("--shots");
 // --slow: 느린 강의실 연결의 흉내 (CPU 6배 느리게, 내려받기 1.6Mbps, 지연 300ms)
 const slow = args.includes("--slow");
 if (!url) {
   console.error(
-    "usage: node scripts/check-headless.mjs <url> [--cells 14] [--shots <dir>] [--slow]",
+    "usage: node scripts/check-headless.mjs <step page url> [--cells 11] [--shots <dir>] [--slow]",
   );
   process.exit(2);
 }
@@ -209,7 +212,12 @@ try {
       shownDialogs: Array.from(d.querySelectorAll(".jp-Dialog"))
         .filter((x) => x.open || d.defaultView.getComputedStyle(x).display !== "none").length,
       status: status.textContent,
-      steps: Array.from(document.querySelectorAll("[data-run]")).map((b) => b.dataset.run),
+      // The step this page shows, as the page itself names it, and what is drawn of the notebook.
+      step: { first: +f.dataset.first, runEnd: +f.dataset.runEnd, last: +f.dataset.last, total: +f.dataset.total },
+      codeAt: Array.from(d.querySelectorAll(".jp-Notebook .jp-Cell"))
+        .flatMap((c, i) => (c.classList.contains("jp-CodeCell") ? [i] : [])),
+      shown: Array.from(d.querySelectorAll(".jp-Notebook .jp-Cell"))
+        .flatMap((c, i) => (c.getBoundingClientRect().height > 1 ? [i] : [])),
     };
   })()`;
   const state = () => evaluate(STATE);
@@ -280,52 +288,48 @@ try {
   await until(
     "첫 방문: 노트북이 보인다",
     tLoad,
-    (s) => s.loaded && s.cells === EXPECTED_CELLS,
+    (s) => s.loaded && s.step.total > 0 && s.cells === (EXPECTED_CELLS || s.step.total),
     120000,
   );
   await sleep(800);
   const first = await state();
+  EXPECTED_CELLS = EXPECTED_CELLS || first.step.total;
   check(
     "노트북이 틀 폭을 다 쓴다 (사이드바 숨김)",
     first.notebookWidth >= first.frameWidth - 4,
     { frameWidth: first.frameWidth, notebookWidth: first.notebookWidth },
   );
+  const stepCells = Array.from({ length: first.step.last - first.step.first + 1 }, (_, k) => first.step.first + k);
+  await until(
+    "이 단계의 셀만 보인다",
+    Date.now(),
+    (s) => s.loaded && s.shown.join() === stepCells.join(),
+    10000,
+  );
   await until("시작을 방해하는 창이 없다", Date.now(), (s) => s.loaded && s.shownDialogs === 0, 15000);
   await shot("01-first-visit.png");
   stopIfFailed();
 
-  // 2. Each step button of the page, in order. A code cell's execution count is its place in the
-  //    order in which the buttons have run the cells so far.
-  const codeCount = first.prompts.length;
-  const order = [];
-  const plan = first.steps.map((run) => {
-    order.push(...run.split(",").map(Number));
-    const expected = Array.from({ length: codeCount }, (_, j) => {
-      const k = order.lastIndexOf(j);
-      return k === -1 ? null : k + 1;
-    });
-    return { selector: `[data-run='${run}']`, expected };
-  });
-  for (const [i, step] of plan.entries()) {
-    const t0 = await clickElement(step.selector);
+  // 2. ▶ on a step page. The first press in a kernel runs every code cell up to the end of the
+  //    step (the cells before the step are folded away, but run); a later press runs the step only.
+  const codeCount = first.codeAt.length;
+  const upto = first.codeAt.filter((i) => i <= first.step.runEnd).length;      // code cells run by the first press
+  const before = first.codeAt.filter((i) => i < first.step.first).length;      // of those, the ones before the step
+  const afterFirstPress = Array.from({ length: codeCount }, (_, j) => (j < upto ? j + 1 : null));
+  const afterSecondPress = afterFirstPress.map((n, j) => (j >= before && j < upto ? upto + (j - before) + 1 : n));
+  const pressRun = async (label, expected, timeoutMs, shotName) => {
+    const t0 = await clickElement("#nb-run-all");
     await until(
-      `▶ ${first.steps[i]} 실행`,
+      label,
       t0,
-      (s) => idle(s) && promptsAre(s, step.expected) && clear(s),
-      i === 0 ? 240000 : 120000,
+      (s) => idle(s) && promptsAre(s, expected) && clear(s) && s.cells === EXPECTED_CELLS && s.shown.join() === stepCells.join(),
+      timeoutMs,
     );
-    await shot(["02-step1-first-run.png", "03-figure.png"][i]);
-    stopIfFailed();   // a step that did not run makes every later step meaningless
-  }
-  await shot("04-all-steps.png");
-  stopIfFailed();
-  const afterSteps = rows[rows.length - 1].s;
-  check(
-    "그래프 그림이 셀 출력에 나온다",
-    afterSteps.imgs >= 1 && afterSteps.cells === EXPECTED_CELLS,
-    { imgs: afterSteps.imgs, cells: afterSteps.cells },
-  );
-  stopIfFailed();
+    await shot(shotName);
+    stopIfFailed();
+  };
+  await pressRun("▶ 첫 실행: 앞 단계와 이 단계가 실행된다", afterFirstPress, 240000, "02-first-run.png");
+  await pressRun("▶ 다시: 이 단계만 실행된다 (빈 셀이 생기지 않는다)", afterSecondPress, 120000, "03-second-run.png");
 
   // 3. Restart: the notebook asks for confirmation inside its frame and the page answers it.
   //    Watch the open dialogs and the kernel icon until the new kernel is idle.
@@ -350,31 +354,9 @@ try {
   await shot("05-after-restart.png");
   stopIfFailed();
 
-  // 4. A fresh kernel counts from 1 again: the restart was real.
-  const firstNumbers = first.steps[0].split(",").map(Number);
-  const tAgain = await clickElement(plan[0].selector);
-  await until(
-    "다시 시작 뒤 첫 단계: 실행 번호가 1부터",
-    tAgain,
-    (s) => idle(s) && firstNumbers.every((n, k) => s.prompts[n] === `[${k + 1}]:`) && clear(s),
-    120000,
-  );
-  stopIfFailed();
-
-  // 5. Run everything: every code cell runs once more and no cell is added at the end.
-  const tAll = await clickElement("#nb-run-all");
-  await until(
-    "모두 실행 (빈 셀이 생기지 않는다)",
-    tAll,
-    (s) =>
-      idle(s) &&
-      s.prompts.every((p, j) => p === `[${firstNumbers.length + j + 1}]:`) &&
-      clear(s) &&
-      s.cells === EXPECTED_CELLS,
-    180000,
-  );
-  await shot("06-run-all.png");
-  stopIfFailed();
+  // 4. A fresh kernel counts from 1 again, and the cells before the step run again in it.
+  await pressRun("다시 시작 뒤 ▶: 실행 번호가 1부터, 앞 단계부터", afterFirstPress, 120000, "06-after-restart-run.png");
+  await pressRun("그 뒤 ▶: 이 단계만", afterSecondPress, 120000);
   // Outputs count as unsaved changes. The notebook has to save itself, or closing or reloading the
   // page asks "leave the page?".
   await until(
@@ -404,7 +386,7 @@ try {
     120000,
   );
   const revisited = await state();
-  check("다시 열면 저장된 그림이 그대로 보인다", revisited.imgs >= 1, {
+  check("다시 열면 저장된 실행 결과가 그대로 있다", revisited.prompts[0] !== "[ ]:", {
     prompts: revisited.prompts.join(" "),
     kernelName: /Pyodide/.test(revisited.kernelName) ? "Pyodide" : "No Kernel",
   });
@@ -429,32 +411,9 @@ try {
   await shot("08-background-reloaded.png");
   stopIfFailed();
 
-  const tRecover = await clickElement(plan[0].selector);
-  await until(
-    "첫 ▶ 로 커널이 시작되고 셀이 실행된다",
-    tRecover,
-    (s) =>
-      idle(s) &&
-      firstNumbers.every((n, k) => s.prompts[n] === `[${k + 1}]:`) &&
-      clear(s) &&
-      /Pyodide/.test(s.kernelName),
-    240000,
-  );
-  await shot("08-background-recovered.png");
-  stopIfFailed();
-
-  const tAgainAll = await clickElement("#nb-run-all");
-  await until(
-    "그 뒤 모두 실행",
-    tAgainAll,
-    (s) =>
-      idle(s) &&
-      s.prompts.every((p, j) => p === `[${firstNumbers.length + j + 1}]:`) &&
-      clear(s) &&
-      s.cells === EXPECTED_CELLS,
-    180000,
-  );
-  stopIfFailed();
+  await pressRun("첫 ▶ 로 커널이 시작되고 앞 단계부터 실행된다", afterFirstPress, 240000, "08-background-recovered.png");
+  check("커널이 Pyodide다", /Pyodide/.test((await state()).kernelName));
+  await pressRun("그 뒤 ▶: 이 단계만", afterSecondPress, 120000);
 } catch (e) {
   failure = String(e && e.stack ? e.stack : e).slice(0, 1500);
 } finally {
